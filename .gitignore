@@ -1,0 +1,14 @@
+# Keep local packages, backups, configuration and MIDI dumps private.
+*.dll
+*.exe
+*.zip
+*.reg
+*.syx
+*.mid
+*.log
+*.lnk
+*.csv
+*.json
+AMT8-private-*/
+AMT8-backup-*/
+bridge/
