@@ -1,0 +1,98 @@
+PASS 64 KiB, fanout, isolation, realtime, running status, malformed SysEx and reset
+PASS 64 KiB, fanout, isolation, realtime, running status, malformed SysEx and reset
+PASS shared process test
+PASS shared process test
+PASS shared process test
+PASS shared process test
+PASS isolated tests
+i686 run 1
+Port 1: 1 received, 0 errors, 3451 ms, send p99 0 us, max 0 us
+Port 2: 2202 received, 0 errors, 2222 ms, send p99 2645 us, max 3937 us
+Port 3: 2202 received, 0 errors, 2222 ms, send p99 2627 us, max 3873 us
+Port 4: 2202 received, 0 errors, 2222 ms, send p99 2638 us, max 3456 us
+Port 5: 2202 received, 0 errors, 2222 ms, send p99 2606 us, max 3845 us
+Port 6: 2202 received, 0 errors, 2222 ms, send p99 2612 us, max 3896 us
+Port 7: 2202 received, 0 errors, 2222 ms, send p99 2621 us, max 3916 us
+Port 8: 2202 received, 0 errors, 2222 ms, send p99 2634 us, max 3540 us
+i686 run 2
+Port 1: 1 received, 0 errors, 3420 ms, send p99 0 us, max 0 us
+Port 2: 2202 received, 0 errors, 2223 ms, send p99 2600 us, max 3205 us
+Port 3: 2202 received, 0 errors, 2223 ms, send p99 2579 us, max 3119 us
+Port 4: 2202 received, 0 errors, 2223 ms, send p99 2625 us, max 3161 us
+Port 5: 2202 received, 0 errors, 2223 ms, send p99 2597 us, max 3269 us
+Port 6: 2202 received, 0 errors, 2223 ms, send p99 2613 us, max 3081 us
+Port 7: 2202 received, 0 errors, 2223 ms, send p99 2627 us, max 3237 us
+Port 8: 2202 received, 0 errors, 2223 ms, send p99 2598 us, max 3489 us
+i686 run 3
+Port 1: 1 received, 0 errors, 3451 ms, send p99 0 us, max 0 us
+Port 2: 2202 received, 0 errors, 2225 ms, send p99 2604 us, max 8464 us
+Port 3: 2202 received, 0 errors, 2225 ms, send p99 2611 us, max 8359 us
+Port 4: 2202 received, 0 errors, 2226 ms, send p99 2607 us, max 8549 us
+Port 5: 2202 received, 0 errors, 2226 ms, send p99 2621 us, max 8411 us
+Port 6: 2202 received, 0 errors, 2226 ms, send p99 2630 us, max 8300 us
+Port 7: 2202 received, 0 errors, 2225 ms, send p99 2612 us, max 8602 us
+Port 8: 2202 received, 0 errors, 2226 ms, send p99 2611 us, max 8655 us
+i686 run 4
+Port 1: 1 received, 0 errors, 3450 ms, send p99 0 us, max 0 us
+Port 2: 2202 received, 0 errors, 2222 ms, send p99 2595 us, max 4142 us
+Port 3: 2202 received, 0 errors, 2222 ms, send p99 2577 us, max 4193 us
+Port 4: 2202 received, 0 errors, 2222 ms, send p99 2624 us, max 4210 us
+Port 5: 2202 received, 0 errors, 2222 ms, send p99 2585 us, max 4174 us
+Port 6: 2202 received, 0 errors, 2222 ms, send p99 2623 us, max 4158 us
+Port 7: 2202 received, 0 errors, 2222 ms, send p99 2587 us, max 4126 us
+Port 8: 2202 received, 0 errors, 2222 ms, send p99 2616 us, max 4109 us
+i686 run 5
+Port 1: 1 received, 0 errors, 3424 ms, send p99 0 us, max 0 us
+Port 2: 2202 received, 0 errors, 2223 ms, send p99 2615 us, max 4383 us
+Port 3: 2202 received, 0 errors, 2223 ms, send p99 2577 us, max 4128 us
+Port 4: 2202 received, 0 errors, 2223 ms, send p99 2620 us, max 3489 us
+Port 5: 2202 received, 0 errors, 2223 ms, send p99 2599 us, max 3769 us
+Port 6: 2202 received, 0 errors, 2223 ms, send p99 2613 us, max 3523 us
+Port 7: 2202 received, 0 errors, 2223 ms, send p99 2598 us, max 4228 us
+Port 8: 2202 received, 0 errors, 2223 ms, send p99 2614 us, max 3551 us
+x86_64 run 1
+Port 1: 1 received, 0 errors, 3436 ms, send p99 0 us, max 0 us
+Port 2: 2202 received, 0 errors, 2221 ms, send p99 2590 us, max 3462 us
+Port 3: 2202 received, 0 errors, 2222 ms, send p99 2589 us, max 3452 us
+Port 4: 2202 received, 0 errors, 2221 ms, send p99 2575 us, max 3530 us
+Port 5: 2202 received, 0 errors, 2221 ms, send p99 2576 us, max 3457 us
+Port 6: 2202 received, 0 errors, 2221 ms, send p99 2592 us, max 3456 us
+Port 7: 2202 received, 0 errors, 2222 ms, send p99 2578 us, max 3437 us
+Port 8: 2202 received, 0 errors, 2221 ms, send p99 2593 us, max 3447 us
+x86_64 run 2
+Port 1: 1 received, 0 errors, 3441 ms, send p99 0 us, max 0 us
+Port 2: 2202 received, 0 errors, 2223 ms, send p99 2613 us, max 3584 us
+Port 3: 2202 received, 0 errors, 2223 ms, send p99 2608 us, max 4074 us
+Port 4: 2202 received, 0 errors, 2223 ms, send p99 2586 us, max 4090 us
+Port 5: 2202 received, 0 errors, 2223 ms, send p99 2597 us, max 4278 us
+Port 6: 2202 received, 0 errors, 2223 ms, send p99 2588 us, max 3657 us
+Port 7: 2202 received, 0 errors, 2223 ms, send p99 2602 us, max 4048 us
+Port 8: 2202 received, 0 errors, 2223 ms, send p99 2591 us, max 4107 us
+x86_64 run 3
+Port 1: 1 received, 0 errors, 3423 ms, send p99 0 us, max 0 us
+Port 2: 2202 received, 0 errors, 2222 ms, send p99 2611 us, max 3639 us
+Port 3: 2202 received, 0 errors, 2221 ms, send p99 2601 us, max 3537 us
+Port 4: 2202 received, 0 errors, 2221 ms, send p99 2613 us, max 3500 us
+Port 5: 2202 received, 0 errors, 2221 ms, send p99 2604 us, max 3436 us
+Port 6: 2202 received, 0 errors, 2221 ms, send p99 2600 us, max 3522 us
+Port 7: 2202 received, 0 errors, 2222 ms, send p99 2596 us, max 3501 us
+Port 8: 2202 received, 0 errors, 2222 ms, send p99 2607 us, max 3469 us
+x86_64 run 4
+Port 1: 1 received, 0 errors, 3412 ms, send p99 0 us, max 0 us
+Port 2: 2202 received, 0 errors, 2223 ms, send p99 2572 us, max 5026 us
+Port 3: 2202 received, 0 errors, 2223 ms, send p99 2568 us, max 5068 us
+Port 4: 2202 received, 0 errors, 2223 ms, send p99 2566 us, max 5152 us
+Port 5: 2202 received, 0 errors, 2223 ms, send p99 2563 us, max 5111 us
+Port 6: 2202 received, 0 errors, 2223 ms, send p99 2577 us, max 5099 us
+Port 7: 2202 received, 0 errors, 2221 ms, send p99 2560 us, max 5117 us
+Port 8: 2202 received, 0 errors, 2223 ms, send p99 2575 us, max 5135 us
+x86_64 run 5
+Port 1: 1 received, 0 errors, 3431 ms, send p99 0 us, max 0 us
+Port 2: 2202 received, 0 errors, 2223 ms, send p99 2584 us, max 3282 us
+Port 3: 2202 received, 0 errors, 2223 ms, send p99 2566 us, max 3299 us
+Port 4: 2202 received, 0 errors, 2223 ms, send p99 2570 us, max 2810 us
+Port 5: 2202 received, 0 errors, 2223 ms, send p99 2565 us, max 2784 us
+Port 6: 2202 received, 0 errors, 2223 ms, send p99 2565 us, max 2801 us
+Port 7: 2202 received, 0 errors, 2223 ms, send p99 2568 us, max 2775 us
+Port 8: 2202 received, 0 errors, 2223 ms, send p99 2564 us, max 2739 us
+ALL PASS

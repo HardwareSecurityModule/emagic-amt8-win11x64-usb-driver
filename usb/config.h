@@ -1,0 +1,1 @@
+/* No legacy coinstallers or logging. */

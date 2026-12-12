@@ -1,0 +1,65 @@
+AMT8 Native 1.1.1 USB setup and recovery
+==================================================
+Read before use. This build is unsigned and has not completed a clean-PC
+hardware trial. Read hardware-test.md for the tested configuration.
+Only use this on a physical Emagic AMT8. Check the model printed on it.
+The USB IDs 086A:0001 and 086A:0002 alone do not prove the model.
+Disconnect other Emagic units. Close MIDI apps. Keep the prior vendor
+installer. Verify that Windows permits local driver installation. Do not
+disable Secure Boot, signature enforcement or security policies.
+
+Setup preserves working WinUSB. If WinUSB is absent, it can offer an
+interactive change. Check the instance ID and previous INF in the dialog.
+No unattended USB changes are supported. The helper only accepts one
+matching whole USB device, either unconfigured (Code 28) or using a
+third-party OEM INF. It refuses to replace a broken WinUSB binding.
+The USB association can affect other software and future devices of the
+same ID. Cancel if you are unsure.
+
+After consent, a new AMT8-USB-Recovery-{GUID} folder under Program Files
+records the instance and old INF in previous.txt. For an OEM package,
+previous contains the PnPUtil export. This backup covers driver files,
+not companion software or custom settings. If backup fails, setup stops.
+The new INF loads Microsoft's existing WinUSB. A one-time local code
+signing key signs its catalog and is deleted before temporary trust.
+local.cer is the public certificate. The helper adds it to Local Machine
+Trusted Root Certification Authorities and Trusted Publishers during
+installation, then removes those exact entries and checks both stores.
+This is not Microsoft certification. Windows policies may reject it.
+Never import local.cer manually.
+
+If interrupted, or if you see a trust cleanup warning
+-----------------------------------------------------
+Open local.cer and note its Details > Thumbprint. In certlm.msc inspect
+Trusted Root Certification Authorities > Certificates and Trusted
+Publishers > Certificates. Only remove an AMT8 Native local certificate
+whose thumbprint exactly matches this recovery folder. If unsure, stop
+and contact an administrator. Keep the folder. A crash during key creation
+may also leave an untrusted key container named for the folder's GUID.
+
+Recovery
+--------
+USB setup and MIDI setup are separate. A cancellation or failure after
+USB setup, and uninstalling AMT8 Native, leave the USB package in place.
+If requested, restart and run Setup again. Check Device Manager after
+reconnecting. For setup errors see Windows\INF\setupapi.dev.log.
+published.txt identifies the staged USB INF if staging completed.
+
+To revert, uninstall AMT8 Native in Settings, then select the same device
+instance in Device Manager. Use Driver > Roll Back Driver. If unavailable,
+use Update driver > Browse my computer > Let me pick > Have Disk and
+select the original exported INF under previous, or use your original
+vendor installer. Confirm the original driver in Device Manager. With no
+prior driver, use Uninstall device and select driver removal only after
+checking the installed INF against published.txt and confirming no other
+device uses it. Reconnect. Windows may reselect a staged package.
+Never remove Microsoft's winusb.inf or WinUSB.sys. Keep recovery files
+until both the installation and any rollback have been verified.
+
+Run check-ports32.exe and check-ports64.exe in Program Files\AMT8 Native
+from a command prompt to confirm all 16 port names. No messages are sent.
+
+The optional USB utility includes modified libwdi 1.5.1 catalog code
+(LGPL-3.0-or-later, Pete Batard and contributors). Its full source and
+licenses are in usb-source.zip in the installation directory. The main
+MIDI driver and setup remain Apache-2.0.

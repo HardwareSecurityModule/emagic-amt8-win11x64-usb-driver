@@ -1,4 +1,6 @@
-# Keep local packages, backups, configuration and MIDI dumps private.
+out/
+dist/
+test-output/
 *.dll
 *.exe
 *.zip
@@ -9,6 +11,9 @@
 *.lnk
 *.csv
 *.json
+*.cer
+*.pfx
+*.key
+*.cat
 AMT8-private-*/
 AMT8-backup-*/
-bridge/

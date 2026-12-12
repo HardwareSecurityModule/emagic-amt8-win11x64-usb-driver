@@ -1,0 +1,69 @@
+AMT8 Native 1.1.1  |  Windows 11 x64
+============================================
+
+Use an Emagic AMT8 from 32-bit and 64-bit MIDI applications at the same
+time. This standalone driver communicates directly through WinUSB.
+This community driver is unsigned. It runs inside your MIDI applications.
+Save your work and test it away from a live performance.
+
+Before running Setup
+--------------------
+1. Connect and power on ONE AMT8. Close your MIDI applications.
+   Keep the AMT8 connected throughout installation.
+2. In Device Manager, check that the AMT8 uses WinUSB. If it already
+   does, keep that binding. Setup checks the device before copying files.
+3. If WinUSB is missing, first save the old driver installer and record
+   the current driver and USB hardware ID. See the USB notes below.
+4. Uninstall any packaged preview through Windows Settings first.
+   Run AMT8-Native-1.1.1-Windows-x64-Setup.exe. Approve elevation only
+   for a copy you trust. Setup installs two user-mode WinMM DLLs and adds
+   a matching registration for both architectures. The driver loads
+   automatically when a MIDI application opens a port.
+
+USB notes
+---------
+Read USB-RECOVERY.txt before installing. Setup preserves existing WinUSB.
+If missing, setup can offer to install a local USB package after explicit
+approval. This uses temporary certificate trust. The USB package remains
+installed even if MIDI setup fails or the MIDI driver is removed.
+Confirm the model on the hardware. Only one unit can be connected.
+The USB change has not been tested on a clean Windows PC.
+
+Choose your ports
+-----------------
+Start your apps after installation. Select AMT8-in:1 to AMT8-in:8 and
+AMT8-out:1 to AMT8-out:8. Each number is the physical port, independent
+of the MIDI channel. Multiple apps may use the same native ports within
+one Windows logon.
+The first client initializes the unit. This can interrupt existing notes.
+
+Example: connect TX81Z MIDI OUT to AMT8 IN 4 and AMT8 OUT 4 to TX81Z
+MIDI IN. In the editor choose AMT8-in:4 and AMT8-out:4. Match your
+channels and request one voice before trying larger dumps.
+
+Troubleshooting
+---------------
+* Close other MIDI applications and reopen your MIDI application.
+* Look for the AMT8 under Universal Serial Bus devices. WinMM port names
+  appear inside MIDI applications. No extra hardware node is expected.
+* From a command prompt in the installation folder, run check-usb.exe,
+  check-ports32.exe and check-ports64.exe without arguments. These checks
+  enumerate USB and MIDI only. Do not use voice tests on unrelated gear.
+* If no registration slot is free, review unused MIDI software. Setup
+  never takes an occupied slot from an unrelated device.
+* Large SysEx transfers block their calling thread. Use a dedicated
+  sender for bulk work. Keep notes and CCs off the same DIN output
+  during a single long dump. MIDI clock can interleave with SysEx. Disconnects or USB owner changes can require
+  reopening clients. Do not depend on uninterrupted timing during them.
+
+Uninstall
+---------
+Close all MIDI applications, including background utilities. Use Windows
+Settings > Apps > Installed apps > AMT8 Native MIDI Driver > Uninstall.
+If a file is in use, Windows may request a restart. A recognized 0.2
+trial is preserved and its registration restored when both original
+DLL hashes still match. A fresh install leaves no previous native driver
+to restore. Your WinUSB binding is not changed.
+
+MIDI driver Apache-2.0. Separate USB helper LGPL-3.0-or-later. Built with LLVM-MinGW and Inno Setup (https://jrsoftware.org/).
+Independent project. No vendor affiliation.
