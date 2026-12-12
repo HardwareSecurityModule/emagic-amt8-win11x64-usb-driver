@@ -1,6 +1,7 @@
 $ErrorActionPreference='Stop'
-Set-Location $PSScriptRoot
-$rx=Start-Process -FilePath '.\out\x86_64\winmm-check.exe' -ArgumentList 'listen' -WindowStyle Hidden -PassThru -RedirectStandardOutput "$PSScriptRoot\out\windows-rx.log" -RedirectStandardError "$PSScriptRoot\out\windows-rx-errors.log"
+$root = Split-Path -Parent $PSScriptRoot
+Set-Location -LiteralPath $root
+$rx=Start-Process -FilePath '.\out\x86_64\winmm-check.exe' -ArgumentList 'listen' -WindowStyle Hidden -PassThru -RedirectStandardOutput "$root\out\windows-rx.log" -RedirectStandardError "$root\out\windows-rx-errors.log"
 & '.\out\i686\winmm-check.exe' request
 $txExit=$LASTEXITCODE
 if(!$rx.WaitForExit(10000)){throw 'WinMM receiver timeout'}

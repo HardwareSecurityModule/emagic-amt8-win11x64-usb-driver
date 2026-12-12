@@ -1,11 +1,12 @@
 $ErrorActionPreference='Stop'
-Set-Location $PSScriptRoot
+$root = Split-Path -Parent $PSScriptRoot
+Set-Location -LiteralPath $root
 $path=Join-Path $env:LOCALAPPDATA 'AMT8NativeIsolatedTest111'
 $reg='HKCU:\Software\AMT8NativeTest111'
 $installer=(Resolve-Path .\test-output\Isolated-Test.exe).Path
 if((Test-Path $reg) -or (Test-Path $path)){ throw 'Existing test directory or key' }
 function Invoke-PackageTest($Exe,$Label){
-    $p=Start-Process -FilePath $Exe -ArgumentList "/VERYSILENT /SUPPRESSMSGBOXES /NORESTART /LOG=""$PSScriptRoot\test-output\$Label.log""" -Wait -PassThru -WindowStyle Hidden
+    $p=Start-Process -FilePath $Exe -ArgumentList "/VERYSILENT /SUPPRESSMSGBOXES /NORESTART /LOG=""$root\test-output\$Label.log""" -Wait -PassThru -WindowStyle Hidden
     if($p.ExitCode){throw "$Label failed $($p.ExitCode)"}
 }
 New-Item -Path "$reg\View64" -Force | Out-Null
@@ -38,11 +39,10 @@ foreach($k in "$reg\View32","$reg\View64",$reg){
 
 
 foreach($probe in 10,11,12,13,14){
-    $log="$PSScriptRoot\test-output\probe-$probe.log"
+    $log="$root\test-output\probe-$probe.log"
     $argsList="/VERYSILENT /SUPPRESSMSGBOXES /NORESTART /Probe=$probe /LOG=""$log"""
     $p=Start-Process -FilePath $installer -ArgumentList $argsList -Wait -PassThru -WindowStyle Hidden
     if($p.ExitCode -ne 7 -or (Test-Path $path) -or (Test-Path $reg)){throw "Probe $probe did not stop safely ($($p.ExitCode))"}
     if($probe -eq 12 -and !(Select-String -Path $log -SimpleMatch 'requires interactive approval')){throw 'No consent gate'}
     Write-Output "PASS blocked probe $probe"
 }
-

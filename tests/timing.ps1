@@ -1,5 +1,6 @@
 $ErrorActionPreference='Stop'
-Set-Location $PSScriptRoot
+$root = Split-Path -Parent $PSScriptRoot
+Set-Location -LiteralPath $root
 foreach($arch in 'x86_64','i686'){
     foreach($n in 1..3){
         foreach($scenario in 'clock','dump'){

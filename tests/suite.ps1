@@ -1,6 +1,7 @@
 $ErrorActionPreference='Stop'
-Set-Location $PSScriptRoot
-.\test.ps1
+$root = Split-Path -Parent $PSScriptRoot
+Set-Location -LiteralPath $root
+.\tests\test.ps1
 foreach($arch in 'i686','x86_64'){
     foreach($run in 1..5){
         Write-Output "$arch run $run"

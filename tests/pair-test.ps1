@@ -1,10 +1,11 @@
 param([switch]$Hardware,[switch]$Reverse)
 $ErrorActionPreference='Stop'
-Set-Location $PSScriptRoot
+$root = Split-Path -Parent $PSScriptRoot
+Set-Location -LiteralPath $root
 $rx='x86_64'; $tx='i686'
 if($Reverse){$rx='i686';$tx='x86_64'}
 $kind=if($Hardware){'voice'}else{'sim'}
-$proc=Start-Process -FilePath ".\out\$rx\harness.exe" -ArgumentList "$kind-rx" -WindowStyle Hidden -PassThru -RedirectStandardOutput "$PSScriptRoot\out\rx.log" -RedirectStandardError "$PSScriptRoot\out\rx-errors.log"
+$proc=Start-Process -FilePath ".\out\$rx\harness.exe" -ArgumentList "$kind-rx" -WindowStyle Hidden -PassThru -RedirectStandardOutput "$root\out\rx.log" -RedirectStandardError "$root\out\rx-errors.log"
 & ".\out\$tx\harness.exe" "$kind-tx"
 $code=$LASTEXITCODE
 if(!$proc.WaitForExit(12000)){throw 'Receiver timed out'}

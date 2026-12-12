@@ -15,6 +15,7 @@
 #endif
 
 [Setup]
+SourceDir=..
 #ifdef IsolatedTest
 AppId=AMT8NativeIsolatedTest111
 AppName=AMT8 Native Isolated Test
@@ -48,7 +49,7 @@ UsePreviousAppDir=no
 DisableProgramGroupPage=yes
 AllowNoIcons=yes
 LicenseFile=LICENSE
-InfoBeforeFile=USB-RECOVERY.txt
+InfoBeforeFile=docs\USB-RECOVERY.txt
 Compression=lzma2
 SolidCompression=yes
 SetupMutex=AMT8NativeSetup100
@@ -71,14 +72,14 @@ FinishedLabel=Open your MIDI application and choose AMT8-in:1 through AMT8-in:8 
 Source: "out\x86_64\amt8-usb.exe"; Flags: dontcopy
 Source: "out\usb-source.zip"; DestDir: "{app}"; Flags: ignoreversion
 #endif
-Source: "USB-RECOVERY.txt"; DestDir: "{app}"; Flags: ignoreversion
-Source: "usb\COPYING-LGPL"; DestDir: "{app}"; Flags: ignoreversion
-Source: "usb\COPYING"; DestDir: "{app}"; Flags: ignoreversion
+Source: "docs\USB-RECOVERY.txt"; DestDir: "{app}"; Flags: ignoreversion
+Source: "installer\usb\COPYING-LGPL"; DestDir: "{app}"; Flags: ignoreversion
+Source: "installer\usb\COPYING"; DestDir: "{app}"; Flags: ignoreversion
 Source: "out\x86_64\check-usb.exe"; DestDir: "{app}"; Flags: ignoreversion
 Source: "out\x86_64\winmm-check.exe"; DestDir: "{app}"; DestName: "check-ports64.exe"; Flags: ignoreversion
 Source: "out\i686\winmm-check.exe"; DestDir: "{app}"; DestName: "check-ports32.exe"; Flags: ignoreversion
 Source: "LICENSE"; DestDir: "{app}"; Flags: ignoreversion
-Source: "Getting started.txt"; DestDir: "{app}"; Flags: ignoreversion
+Source: "docs\Getting started.txt"; DestDir: "{app}"; Flags: ignoreversion
 Source: "out\x86_64\amt8-native.dll"; DestDir: "{#Dir64}"; DestName: "{#Driver}"; Flags: onlyifdoesntexist uninsrestartdelete
 Source: "out\i686\amt8-native.dll"; DestDir: "{#Dir32}"; DestName: "{#Driver}"; Flags: onlyifdoesntexist uninsrestartdelete; AfterInstall: RegisterPorts
 
