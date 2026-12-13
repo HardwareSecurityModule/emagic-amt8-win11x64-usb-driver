@@ -254,7 +254,7 @@ static int install(void){
        L"Set up Microsoft WinUSB on this unit? This can stop other software working. Windows may reuse the package for devices with this ID.\n\n"
        L"Setup will back up the current OEM package if present, sign a new catalog locally, delete its private key, and temporarily trust its certificate in Local Machine Root and Trusted Publishers. An interruption can leave trust entries behind.\n\n"
        L"Recovery files will remain in\n%s\n\nOnly continue if you accept these changes.",a.instance,a.inf[0]?a.inf:L"none",dir)))return 31;
-    if(MessageBoxW(NULL,question,L"Experimental AMT8 USB setup",MB_YESNO|MB_ICONWARNING|MB_DEFBUTTON2|MB_SETFOREGROUND)!=IDYES)return 32;
+    if(MessageBoxW(NULL,question,L"AMT8 USB setup",MB_YESNO|MB_ICONWARNING|MB_DEFBUTTON2|MB_SETFOREGROUND)!=IDYES)return 32;
     if(!CreateDirectoryW(dir,NULL) || !SetCurrentDirectoryW(dir) || !backup(&a))return 33;
     if(!package(a.model))return 34;
     PCCERT_CONTEXT pub=sign_once(key);

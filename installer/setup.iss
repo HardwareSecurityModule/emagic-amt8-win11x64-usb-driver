@@ -26,7 +26,7 @@ OutputBaseFilename=Isolated-Test
 CreateUninstallRegKey=no
 #else
 AppId=HardwareSecurityModule.AMT8Native
-AppName=AMT8 Native
+AppName=AMT8 Native MIDI Driver
 DefaultDirName={autopf}\AMT8 Native
 PrivilegesRequired=admin
 OutputDir=dist
@@ -55,7 +55,7 @@ SolidCompression=yes
 SetupMutex=AMT8NativeSetup100
 CloseApplications=no
 RestartApplications=no
-UninstallDisplayName=AMT8 Native MIDI Driver {#Version} Experimental
+UninstallDisplayName=AMT8 Native MIDI Driver {#Version}
 UninstallDisplayIcon={sys}\mmsys.cpl
 ChangesAssociations=no
 
@@ -63,7 +63,7 @@ ChangesAssociations=no
 Type: files; Name: "{app}\previous-02.txt"
 
 [Messages]
-WelcomeLabel1=Experimental AMT8 Native {#Version}
+WelcomeLabel1=AMT8 Native MIDI Driver {#Version}
 WelcomeLabel2=Connect one powered Emagic AMT8 before continuing. Close all MIDI applications.%n%nSetup installs eight MIDI inputs and eight outputs for 32-bit and 64-bit apps. It keeps working WinUSB settings. If missing, Setup offers an optional USB change with temporary local certificate trust. Read the USB guide before continuing.%n%nThis community driver is unsigned. Read the included guide before using it in a live session.
 FinishedLabel=Open your MIDI application and choose AMT8-in:1 through AMT8-in:8 and AMT8-out:1 through AMT8-out:8. The numbers match the physical ports.%n%nThe driver loads automatically when you open a MIDI port.
 
