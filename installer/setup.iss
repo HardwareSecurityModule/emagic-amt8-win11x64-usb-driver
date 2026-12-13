@@ -1,10 +1,10 @@
 ; SPDX-License-Identifier: Apache-2.0
-#define Version "1.1.1"
-#define Driver "AMT8Native111.dll"
+#define Version "2.0.0"
+#define Driver "AMT8Native200.dll"
 #ifdef IsolatedTest
   #define Root "HKCU"
-  #define Reg64 "Software\AMT8NativeTest111\View64"
-  #define Reg32 "Software\AMT8NativeTest111\View32"
+  #define Reg64 "Software\AMT8NativeTest200\View64"
+  #define Reg32 "Software\AMT8NativeTest200\View32"
   #define Dir64 "{app}\test64"
   #define Dir32 "{app}\test32"
 #else
@@ -17,9 +17,9 @@
 [Setup]
 SourceDir=..
 #ifdef IsolatedTest
-AppId=AMT8NativeIsolatedTest111
+AppId=AMT8NativeIsolatedTest200
 AppName=AMT8 Native Isolated Test
-DefaultDirName={localappdata}\AMT8NativeIsolatedTest111
+DefaultDirName={localappdata}\AMT8NativeIsolatedTest200
 PrivilegesRequired=lowest
 OutputDir=test-output
 OutputBaseFilename=Isolated-Test

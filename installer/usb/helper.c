@@ -86,7 +86,7 @@ static BOOL package(int model){
     int n=snprintf(inf,sizeof inf,
         "[Version]\r\nSignature=\"$Windows NT$\"\r\nClass=USBDevice\r\n"
         "ClassGuid={88BAE032-5A81-49f0-BC3D-A4FF138216D6}\r\nProvider=%%Provider%%\r\n"
-        "DriverVer=01/01/2026,1.1.0.0\r\nCatalogFile=amt8.cat\r\nPnpLockdown=1\r\n"
+        "DriverVer=12/13/2026,2.0.0.0\r\nCatalogFile=amt8.cat\r\nPnpLockdown=1\r\n"
         "[Manufacturer]\r\n%%Provider%%=Devices,NTamd64.10.0...22000\r\n"
         "[Devices.NTamd64.10.0...22000]\r\n%%Device%%=Install,%s\r\n"
         "[Install.NT]\r\nInclude=winusb.inf\r\nNeeds=WINUSB.NT\r\n"
@@ -307,5 +307,3 @@ int main(int argc,char **argv){
     if(!strcmp(argv[1],"sample2"))return package(1)?0:3;
     return 1;
 }
-
-

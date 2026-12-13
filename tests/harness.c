@@ -110,9 +110,9 @@ static void run_sim(void){
     puts("PASS 64 KiB, fanout, isolation, realtime, running status, malformed SysEx and reset");
 }
 
-static void pair_test(BOOL hardware,BOOL listener){
-    HANDLE ready=CreateEventA(NULL,TRUE,FALSE,"Local\\AMT8NativeProbeReady");
-    HANDLE done=CreateEventA(NULL,TRUE,FALSE,"Local\\AMT8NativeProbeDone");
+static void pair_test(BOOL hardware,BOOL listener,BOOL recovery){
+    HANDLE ready=CreateEventA(NULL,TRUE,FALSE,"Local\\AMT8NativeV2ProbeReady");
+    HANDLE done=CreateEventA(NULL,TRUE,FALSE,"Local\\AMT8NativeV2ProbeDone");
     CHECK(ready && done);
     if(listener){
         listen_on(&a,3,8,4096);
@@ -120,6 +120,8 @@ static void pair_test(BOOL hardware,BOOL listener){
         if(hardware) validate_voice(&a);
         else {wait_for(&a.used,101,5000); CHECK(a.data[0]==0xf0 && a.data[100]==0xf7);}
         SetEvent(done);
+        // Deliberately leave the simulation leader mutex owned at process exit.
+        if(recovery)ExitProcess(0);
         Sleep(150);
         end_stream(&a,8);
     }else{
@@ -138,6 +140,13 @@ static void pair_test(BOOL hardware,BOOL listener){
             CHECK(!memcmp(a.data,sample,101));
         }
         CHECK(WaitForSingleObject(done,3000)==WAIT_OBJECT_0);
+        if(recovery){
+            Sleep(500);
+            OK(out(3,MODM_DATA,tx.id,0x456790,0));
+            wait_for(&a.shorts,1,3000);
+            CHECK(a.notes[0]==0x456790);
+            puts("PASS surviving process resumed delivery after owner exit");
+        }
         OK(out(3,MODM_CLOSE,tx.id,0,0));
         end_stream(&a,8);
     }
@@ -162,8 +171,9 @@ int main(int argc,char **argv){
         CHECK(ic.szPname[0]=='A' && oc.wTechnology==MOD_MIDIPORT);
     }
     if(!strcmp(argv[1],"sim")) run_sim();
+    else if(!strcmp(argv[1],"recover-rx") || !strcmp(argv[1],"recover-tx")) pair_test(FALSE,strstr(argv[1],"-rx")!=NULL,TRUE);
     else if(hardware || !strcmp(argv[1],"sim-rx") || !strcmp(argv[1],"sim-tx"))
-        pair_test(hardware,strstr(argv[1],"-rx")!=NULL);
+        pair_test(hardware,strstr(argv[1],"-rx")!=NULL,FALSE);
     else return 4;
     FreeLibrary(dll);
     return 0;

@@ -1,63 +1,40 @@
 This is a fully native Windows 11 driver for the emagic amt8 - bringing your old hardware back to life
 
-## AMT8 Native 1.1.1
+## AMT8 Native 2.0.0 | Rust development build
 
-[Download the Windows 11 x64 installer](https://github.com/HardwareSecurityModule/emagic-amt8-win11x64-usb-driver/releases/download/v1.1.1/AMT8-Native-1.1.1-Windows-x64-Setup.exe) · [Release notes and checksums](https://github.com/HardwareSecurityModule/emagic-amt8-win11x64-usb-driver/releases/tag/v1.1.1)
+Use eight inputs and eight outputs from 32-bit and 64-bit WinMM applications in the same Windows logon. The driver loads inside each application. An elected owner handles WinUSB requests. Other clients share the device through Windows file mappings, mutexes and events.
 
-Use all eight MIDI inputs and outputs from 32-bit and 64-bit Windows applications. Multiple applications in the same Windows session can share the AMT8, including for SysEx. The driver loads inside MIDI applications and communicates directly with the hardware through WinUSB.
+This unsigned local build is under test. The [published 1.1.1 release](https://github.com/HardwareSecurityModule/emagic-amt8-win11x64-usb-driver/releases/tag/v1.1.1) remains available. See the [2.0 test report](docs/2.0-results.md) and [validation guide](docs/TESTING.md).
 
-On one Windows 11 x64 PC, the installer configured an AMT8 with no USB driver assigned. After a reboot, Ableton Live and TX Editor worked together, and the operator confirmed TX81Z SysEx transfers. See the [hardware test report](docs/hardware-test.md) for the scope and remaining tests.
+### Driver design
 
-**Before installing**, read [USB setup and recovery](docs/USB-RECOVERY.txt). The installer is unsigned and retains the word “Experimental” from the tested build. If WinUSB setup is needed, it asks permission to temporarily trust a locally generated signing certificate. Back up your current setup and save your work. Opening the device can reset active notes and controls.
+- [src/lib.rs](src/lib.rs) implements the three WinMM exports, client lifecycle, packed header handling, SysEx queues and callbacks. The driver releases its state lock before invoking applications.
+- [src/midi.rs](src/midi.rs) contains the safe, allocation-free MIDI parser, AMT8 routing and scheduling rules.
+- [src/ipc.rs](src/ipc.rs) defines the fixed-width cross-process layout and restricts named objects to the current user and logon. Client processes within a logon must trust each other.
+- [src/transport.rs](src/transport.rs) coordinates ownership, fanout, packet ordering and clock priority. [src/usb.rs](src/usb.rs) discovers the USB interface and manages asynchronous WinUSB requests.
+- The driver DLLs are Rust. The independent WinMM test clients, port checker, installer USB probe and optional local signing helper remain C. The installer is built with Inno Setup.
 
+### Build on Windows 11 x64
 
-## Install
-
-1. Connect one powered AMT8. Check the physical model. The MIDI driver has been tested with USB 086A:0001. Hardware with PID 0002 remains untested.
-2. Close MIDI applications. Uninstall an older packaged preview before updating. The matching 0.2 trial on midi2 is detected and preserved for rollback.
-3. Run AMT8-Native-1.1.1-Windows-x64-Setup.exe. Working WinUSB is preserved. If missing, review the optional USB change and temporary trust prompt. The USB package persists independently of MIDI installation and removal.
-4. Open your DAW and synth editor. Choose **AMT8-in:1** to **AMT8-in:8** and **AMT8-out:1** to **AMT8-out:8**. The last digit is the physical socket. MIDI channels are selected separately.
-
-To remove the driver, close all MIDI clients. Choose **Settings > Apps > Installed apps > AMT8 Native MIDI Driver > Uninstall**. A verified pre-existing 0.2 trial is restored on systems where it was migrated.
-
-## Timing and limits
-
-Clock can travel between SysEx packets on the same port. Notes and controllers on other outputs get regular access to USB during a dump. Use another output for time-critical playing when sending a bulk message. A channel message inside a single SysEx stream would interrupt that stream. Applications should send large dumps from a separate thread.
-
-The driver uses small bulk packets and reserves headroom before expected clock ticks. It never generates, delays deliberately for quantization, or reconstructs clock ticks. Source scheduling, USB traffic and DIN serialization still matter. Windows does not guarantee real-time scheduling. Read [Measurements](docs/MEASUREMENTS.md) and [Security review](docs/AUDIT.md) before using this release.
-
-The USB protocol does not reliably tag all inbound real-time bytes. These follow the last selected input. Mixed clock sources on different inputs are not supported reliably. The driver supports ordinary short messages and buffered SysEx. F5 and FF are reserved for USB framing. Timestamped WinMM stream playback is not supported. Up to 64 handles are available per process. The first 16 client processes use event notification, with timed polling for additional clients. Close and reopen clients if USB ownership changes or the interface is disconnected.
-
-## Repository layout
-
-| Directory | Contents |
-| --- | --- |
-| [src/](src/) | WinMM driver, USB discovery, transport and timing |
-| [installer/](installer/) | Inno Setup project and separately licensed USB helper |
-| [scripts/](scripts/) | Build and packaging scripts |
-| [tests/](tests/) | Simulations, stress tests, installer checks and hardware tests |
-| [tools/](tools/) | Windows MIDI port checker shipped with the driver |
-| [docs/](docs/) | Setup and recovery guides, security review, test reports and raw measurements |
-
-
-## Build and test
-
-Run these commands from the repository root in 64-bit PowerShell. The release used [LLVM-MinGW](https://github.com/mstorsjo/llvm-mingw/releases/tag/20261202) UCRT x86_64 and [Inno Setup 7.1.1 x64](https://github.com/jrsoftware/issrc/releases/tag/is-7_1_1). Set both paths to your local tools. The example compiles the driver and setup, then runs the hardware-free tests.
+Use 64-bit PowerShell 7, Rust with Cargo (tested on 1.100.1), LLVM-MinGW UCRT and Inno Setup 7.1.1 x64. Install the i686-pc-windows-gnullvm and x86_64-pc-windows-gnullvm Rust targets. With rustup, run the following from the repository root.
 
 ```powershell
-.\scripts\package.ps1 -Tools 'C:\Tools\llvm-mingw\bin' -ISCC 'C:\Tools\Inno\ISCC.exe'
-.\tests\suite.ps1
-.\tests\timing.ps1
+rustup target add i686-pc-windows-gnullvm x86_64-pc-windows-gnullvm
+$tools = 'C:\Tools\llvm-mingw\bin'
+.\scripts\package.ps1 -Tools $tools -ISCC 'C:\Tools\Inno\ISCC.exe'
+.\tests\run.ps1 -Tools $tools -Installer
 ```
 
-For a build without an installer, run `scripts/build.ps1 -Tools C:\Tools\llvm-mingw\bin`. See the [testing guide](docs/TESTING.md) for the full checklist.
+For DLLs and harnesses only, run `.\scripts\build.ps1 -Tools $tools`. Cargo uses the committed lockfile. The first build needs access to crates.io or a populated Cargo cache. Check `out/` for binaries, `test-output/` for isolated test files and `dist/` for the installer. Never register the simulation DLL.
 
-Run `tests/test-usb.ps1 -Tools C:\Tools\llvm-mingw\bin` for offline signing, key deletion, catalog, identifier and simulated trust tests. It creates and deletes a disposable user key. The installer is in `dist`. Do not ship `test-output`. Run tests sequentially. The simulation DLL has separate synchronization objects and never opens USB. The native DLL is built independently from the same sources without SIMULATE.
+### Installation and limits
 
-- `tests/test-setup.ps1` simulates USB states. It runs the isolated installer against temporary per-user keys and folders. It checks existing slot conflicts and uninstall ownership. No real MIDI mapping changes.
-- `out\x86_64\check-usb.exe` reports interface discovery. Run either build of `winmm-check.exe` without arguments to check real WinMM enumeration without sending data.
-- **Dedicated cable only.** Disconnect other gear from port 8, wire OUT 8 directly to IN 8, close other MIDI clients and run `out\x86_64\physical-clock.exe --cable-out8-to-in8 check`. A successful probe is required for each mode. Replace check with clock, dump or play for real MIDI clock, clock plus 8 KiB SysEx, or paired notes and CCs. These modes transmit real messages.
-- **TX81Z only.** With the unit on port 4 receiving on channel 5, `tests/windows-pair.ps1` requests the current voice and validates both callbacks. The direct DLL equivalent is `tests/pair-test.ps1 -Hardware`. Do not use on other instruments.
+Back up studio settings. Read [Getting started](docs/Getting%20started.txt) and [USB setup and recovery](docs/USB-RECOVERY.txt). Close MIDI applications, including background MIDI clients. Remove any previous packaged AMT8 Native version before installing. Keep the current WinUSB association if working. Setup does not support running two driver generations on the same device. Opening an AMT8 can reset active notes.
+
+Use **AMT8-in:1** through **AMT8-in:8** and **AMT8-out:1** through **AMT8-out:8**. Supports one physical AMT8 and up to 64 client handles per process. The first 16 receiving processes use event notifications. Further processes poll. The USB protocol can associate incoming real-time bytes with the last selected input, so avoid multiple clock sources. F5 and FF are reserved for framing. Timestamped WinMM streams are unsupported. Send large SysEx messages on a separate thread and keep time-sensitive notes and CC on another output. Windows scheduling and MIDI serialization affect timing.
+
+The [earlier C review](docs/AUDIT.md), [1.x measurements](docs/MEASUREMENTS.md) and [1.1.1 hardware report](docs/hardware-test.md) are historical. They do not cover this Rust implementation.
+
 
 ## Credits
 

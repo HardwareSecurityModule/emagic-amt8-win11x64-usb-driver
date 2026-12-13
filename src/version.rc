@@ -1,0 +1,22 @@
+// SPDX-License-Identifier: Apache-2.0
+1 VERSIONINFO
+ FILEVERSION 2,0,0,0
+ PRODUCTVERSION 2,0,0,0
+ FILEOS 0x40004
+ FILETYPE 2
+BEGIN
+ BLOCK "StringFileInfo"
+ BEGIN
+  BLOCK "040904b0"
+  BEGIN
+   VALUE "FileDescription", "AMT8 Native WinMM MIDI Driver"
+   VALUE "FileVersion", "2.0.0.0"
+   VALUE "ProductName", "AMT8 Native"
+   VALUE "ProductVersion", "2.0.0"
+  END
+ END
+ BLOCK "VarFileInfo"
+ BEGIN
+  VALUE "Translation", 0x409, 1200
+ END
+END

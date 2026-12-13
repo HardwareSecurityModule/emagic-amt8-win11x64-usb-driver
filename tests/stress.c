@@ -16,6 +16,23 @@ static MidiEntry rx,tx;
 static HANDLE start;
 static BYTE payload[BULK];
 static LARGE_INTEGER freq;
+enum { TICKS=96 };
+static LONGLONG arrivals[TICKS],departures[TICKS];
+static volatile LONG ticks;
+static Word clock_out;
+static LONGLONG qpc(void){ LARGE_INTEGER v; QueryPerformanceCounter(&v); return v.QuadPart; }
+static DWORD WINAPI clock_source(void *unused){
+    (void)unused;
+    WaitForSingleObject(start,INFINITE);
+    LONGLONG origin=qpc()+freq.QuadPart/20;
+    for(int i=0;i<TICKS;i++){
+        LONGLONG target=origin+i*freq.QuadPart/48;
+        while(qpc()<target) Sleep(1);
+        departures[i]=qpc();
+        DIE(!tx(0,MODM_DATA,clock_out,0xf8,0));
+    }
+    return 0;
+}
 static DWORD short_message(unsigned port,unsigned i){
     DWORD note=(36+(i/3)%60)<<8;
     if(i%3==0) return 0x640090 | port | note;
@@ -26,6 +43,12 @@ static void CALLBACK on_data(HMIDI ignored,UINT kind,Word instance,Word p,Word s
     (void)ignored;(void)stamp;
     Channel *s=&ch[instance];
     if(kind==MIM_DATA){
+        if(!instance && p==0xf8){
+            LONG i=ticks;
+            if(i<TICKS)arrivals[i]=qpc();
+            InterlockedIncrement(&ticks);
+            return;
+        }
         DWORD n=(DWORD)s->count;
         if(!instance || p!=short_message((unsigned)instance,n)) InterlockedIncrement(&s->errors);
         InterlockedIncrement(&s->count);
@@ -84,11 +107,29 @@ int main(void){
         DIE(!rx(i,MIDM_START,s->input,0,0));
         threads[i]=CreateThread(NULL,0,push,(void*)(Word)i,0,NULL); DIE(threads[i]);
     }
+    MIDIOPENDESC clock_desc={0};
+    DIE(!tx(0,MODM_OPEN,(Word)&clock_out,(Word)&clock_desc,0));
+    HANDLE clock_thread=CreateThread(NULL,0,clock_source,NULL,0,NULL);
+    DIE(clock_thread);
     payload[0]=0xf0; payload[BULK-1]=0xf7;
     for(int i=1;i<BULK-1;i++) payload[i]=i%128;
     SetEvent(start);
     DIE(WaitForMultipleObjects(PORTS,threads,TRUE,30000)==WAIT_OBJECT_0);
+    DIE(WaitForSingleObject(clock_thread,5000)==WAIT_OBJECT_0);
+    CloseHandle(clock_thread);
     Sleep(200);
+    DIE(ticks==TICKS);
+    DWORD delay[TICKS],jitter[TICKS-1];
+    for(int i=0;i<TICKS;i++){
+        DIE(arrivals[i]>=departures[i]);
+        delay[i]=(DWORD)((arrivals[i]-departures[i])*1000000/freq.QuadPart);
+        if(i)jitter[i-1]=(DWORD)(llabs(arrivals[i]-arrivals[i-1]-freq.QuadPart/48)*1000000/freq.QuadPart);
+    }
+    qsort(delay,TICKS,sizeof(DWORD),compare);
+    qsort(jitter,TICKS-1,sizeof(DWORD),compare);
+    printf("Mixed load: %ld clocks, callback p95 %lu us max %lu us, interval error p95 %lu us max %lu us\n",
+        ticks,delay[TICKS*95/100],delay[TICKS-1],jitter[(TICKS-1)*95/100],jitter[TICKS-2]);
+    DIE(!tx(0,MODM_CLOSE,clock_out,0,0));
     int failed=0;
     for(unsigned i=0;i<PORTS;i++){
         Channel *s=ch+i;

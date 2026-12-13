@@ -1,7 +1,7 @@
-AMT8 Native 1.1.1 USB setup and recovery
+AMT8 Native 2.0.0 USB setup and recovery
 ==================================================
 Read before use. This build is unsigned and has not completed a clean-PC
-hardware trial. Read hardware-test.md for the tested configuration.
+hardware trial. Direct cable results do not verify system registration.
 Only use this on a physical Emagic AMT8. Check the model printed on it.
 The USB IDs 086A:0001 and 086A:0002 alone do not prove the model.
 Disconnect other Emagic units. Close MIDI apps. Keep the prior vendor

@@ -1,4 +1,4 @@
-AMT8 Native 1.1.1  |  Windows 11 x64
+AMT8 Native 2.0.0  |  Windows 11 x64
 ============================================
 
 Use an Emagic AMT8 from 32-bit and 64-bit MIDI applications at the same
@@ -14,8 +14,8 @@ Before running Setup
    does, keep that binding. Setup checks the device before copying files.
 3. If WinUSB is missing, first save the old driver installer and record
    the current driver and USB hardware ID. See the USB notes below.
-4. Uninstall any packaged preview through Windows Settings first.
-   Run AMT8-Native-1.1.1-Windows-x64-Setup.exe. Approve elevation only
+4. Uninstall previous AMT8 Native versions in Windows Settings first.
+   Run AMT8-Native-2.0.0-Windows-x64-Setup.exe. Approve elevation only
    for a copy you trust. Setup installs two user-mode WinMM DLLs and adds
    a matching registration for both architectures. The driver loads
    automatically when a MIDI application opens a port.

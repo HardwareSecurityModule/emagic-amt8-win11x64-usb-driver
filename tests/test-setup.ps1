@@ -1,8 +1,8 @@
 $ErrorActionPreference='Stop'
 $root = Split-Path -Parent $PSScriptRoot
 Set-Location -LiteralPath $root
-$path=Join-Path $env:LOCALAPPDATA 'AMT8NativeIsolatedTest111'
-$reg='HKCU:\Software\AMT8NativeTest111'
+$path=Join-Path $env:LOCALAPPDATA 'AMT8NativeIsolatedTest200'
+$reg='HKCU:\Software\AMT8NativeTest200'
 $installer=(Resolve-Path .\test-output\Isolated-Test.exe).Path
 if((Test-Path $reg) -or (Test-Path $path)){ throw 'Existing test directory or key' }
 function Invoke-PackageTest($Exe,$Label){
@@ -15,8 +15,8 @@ New-ItemProperty "$reg\View64" -Name midi -Value occupied64 | Out-Null
 New-ItemProperty "$reg\View32" -Name midi1 -Value occupied32 | Out-Null
 Invoke-PackageTest $installer 'test-install'
 foreach($v in 32,64){
-    if((Get-ItemPropertyValue "$reg\View$v" -Name midi2) -ne 'AMT8Native111.dll'){throw 'Wrong registration'}
-    if(!(Test-Path "$path\test$v\AMT8Native111.dll")){throw 'Missing driver'}
+    if((Get-ItemPropertyValue "$reg\View$v" -Name midi2) -ne 'AMT8Native200.dll'){throw 'Wrong registration'}
+    if(!(Test-Path "$path\test$v\AMT8Native200.dll")){throw 'Missing driver'}
 }
 Set-ItemProperty "$reg\View32" -Name midi2 -Value reassigned
 Invoke-PackageTest "$path\unins000.exe" 'test-uninstall'
@@ -25,7 +25,7 @@ if((Get-ItemPropertyValue "$reg\View32" -Name midi2) -ne 'reassigned' -or
    (Get-ItemPropertyValue "$reg\View64" -Name midi) -ne 'occupied64' -or
    (Get-ItemPropertyValue "$reg\View32" -Name midi1) -ne 'occupied32' -or
    (Get-Item "$reg\View64").GetValue('midi2') -or
-   (Test-Path "$path\test64\AMT8Native111.dll") -or (Test-Path "$path\test32\AMT8Native111.dll")){
+   (Test-Path "$path\test64\AMT8Native200.dll") -or (Test-Path "$path\test32\AMT8Native200.dll")){
     throw 'Removal conflict'
 }
 Remove-ItemProperty "$reg\View32" -Name midi2,midi1

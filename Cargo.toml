@@ -1,0 +1,25 @@
+[package]
+name = "amt8-native"
+version = "2.0.0"
+edition = "2024"
+license = "Apache-2.0"
+publish = false
+
+[lib]
+crate-type = ["cdylib"]
+
+[features]
+simulation = []
+
+[dependencies]
+windows-sys = { version = "0.61", features = [
+ "Win32_Foundation", "Win32_Media_Audio", "Win32_Media_Multimedia",
+ "Win32_System_Threading", "Win32_System_Memory", "Win32_System_Performance",
+ "Win32_System_IO", "Win32_System_SystemInformation", "Win32_Storage_FileSystem",
+ "Win32_Security_Authorization", "Win32_Devices_Usb", "Win32_Devices_DeviceAndDriverInstallation",
+ "Win32_System_Registry", "Win32_System_Com"
+] }
+
+[profile.release]
+lto = "thin"
+codegen-units = 1

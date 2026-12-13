@@ -2,6 +2,9 @@
 // Physical MIDI clock test. Dedicated cable AMT8 OUT 8 -> IN 8 ONLY.
 #include "amt.h"
 #define REQUIRE(x) do{ if(!(x)){fprintf(stderr,"timing test failed at %d: %s\n",__LINE__,#x);exit(1);} }while(0)
+#ifdef DIRECT
+#include "direct.h"
+#endif
 #define N 2400
 static BOOL controls;
 static int total=240, hz=48;
@@ -88,6 +91,9 @@ int main(int argc,char **argv){
     BOOL loaded=!strcmp(argv[2],"dump");
     controls=!strcmp(argv[2],"play");
     if(controls){total=N;hz=500;}
+#ifdef DIRECT
+    direct_load();
+#else
     int input=-1,output=-1;
     for(UINT i=0;i<midiInGetNumDevs();i++){
         MIDIINCAPSW caps;
@@ -102,6 +108,7 @@ int main(int argc,char **argv){
         }
     }
     REQUIRE(input!=-1 && output!=-1);
+#endif
     LARGE_INTEGER f; QueryPerformanceFrequency(&f);freq=f.QuadPart;
     REQUIRE(!midiInOpen(&portIn,input,(Word)callback,0,CALLBACK_FUNCTION));
     REQUIRE(!midiOutOpen(&portOut,output,0,0,0));
@@ -148,5 +155,8 @@ int main(int argc,char **argv){
     REQUIRE(!midiInClose(portIn));
     REQUIRE(!midiOutClose(dumpOut));
     REQUIRE(!midiOutClose(portOut));
+#ifdef DIRECT
+    REQUIRE(FreeLibrary(direct_module));
+#endif
     return valid ? 0:3;
 }

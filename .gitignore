@@ -17,3 +17,4 @@ test-output/
 *.cat
 AMT8-private-*/
 AMT8-backup-*/
+/target/
