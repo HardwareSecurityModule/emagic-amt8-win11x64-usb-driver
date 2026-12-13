@@ -52,6 +52,9 @@ foreach($mode in 'normal','recovery'){
         Invoke-Amt8Case "$mode-rx-$rx" $pwsh $opts 30
     }
 }
+foreach($arch in 'x86_64','i686'){
+    Invoke-Amt8Case "$arch-all-music" ".\out\$arch\stress.exe" @('all-music')
+}
 foreach($i in 1..$Rounds){
     foreach($arch in 'x86_64','i686'){
         Invoke-Amt8Case "$arch-stress-$i" ".\out\$arch\stress.exe" @()

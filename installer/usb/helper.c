@@ -117,6 +117,7 @@ static BOOL package(int model){
     return TRUE;
 }
 
+#include "backup.h"
 // Only a successful export permits replacing an existing OEM package.
 static BOOL backup(Target *t){
     WCHAR line[1024],sys[MAX_PATH],tool[MAX_PATH];
@@ -133,21 +134,8 @@ static BOOL backup(Target *t){
     BOOL success=WaitForSingleObject(pi.hProcess,INFINITE)==WAIT_OBJECT_0 && GetExitCodeProcess(pi.hProcess,&code) && !code;
     CloseHandle(pi.hThread);CloseHandle(pi.hProcess);
     CHECK(success);
-    WIN32_FIND_DATAW data;
-    HANDLE find=FindFirstFileW(L"previous\\*",&data);
-    CHECK(find!=INVALID_HANDLE_VALUE);
-    BOOL found=FALSE;
-    do{
-        if(data.cFileName[0]==L'.')continue;
-        WCHAR pattern[512];
-        if(data.dwFileAttributes&FILE_ATTRIBUTE_DIRECTORY){
-            if(FAILED(StringCchPrintfW(pattern,512,L"previous\\%s\\*.inf",data.cFileName)))continue;
-        }else wcscpy(pattern,L"previous\\*.inf");
-        WIN32_FIND_DATAW file;
-        HANDLE sub=FindFirstFileW(pattern,&file);
-        if(sub!=INVALID_HANDLE_VALUE){found=file.nFileSizeLow>0;FindClose(sub);}
-    }while(!found && FindNextFileW(find,&data));
-    FindClose(find);return found;
+    CHECK(verified_export(t->inf,L"previous"));
+    return TRUE;
 }
 // A fresh non-exportable key signs one catalog. Delete it before trusting the public certificate.
 #ifdef OFFLINE_SIGN_TEST
@@ -273,6 +261,12 @@ static int install(void){
 int main(int argc,char **argv){
     if(!SetDefaultDllDirectories(LOAD_LIBRARY_SEARCH_SYSTEM32) || argc!=2)return 1;
     #ifdef OFFLINE_SIGN_TEST
+    if(!strcmp(argv[1],"inventory-test"))return verified_tree(L"store",L"previous",L"original.inf")?0:11;
+    if(!strncmp(argv[1],"export-test=",12)){
+        WCHAR inf[MAX_PATH];
+        return MultiByteToWideChar(CP_UTF8,MB_ERR_INVALID_CHARS,argv[1]+12,-1,inf,MAX_PATH) &&
+            verified_export(inf,L".")?0:11;
+    }
     if(!strcmp(argv[1],"sign-test")){
         WCHAR key[40];GUID guid;
         if(FAILED(CoCreateGuid(&guid)) || !StringFromGUID2(&guid,key,40) || !package(0))return 4;

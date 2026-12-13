@@ -28,6 +28,7 @@ struct Client {
     context: usize,
     flags: u32,
     origin: u32,
+    boundary: Option<u32>,
     first: u32,
     head: usize,
     tail: usize,
@@ -151,15 +152,27 @@ fn discontinuity() {
         }
     }
 }
-fn receive(port: u8, b: u8, stamp: u32) {
+// Compare sequence numbers only until the reader catches up to START.
+fn input_time(c: &mut Client, seq: u32, stamp: u32) -> Option<u32> {
+    if let Some(start) = c.boundary {
+        if seq.wrapping_sub(start) > i32::MAX as u32 {
+            return None;
+        }
+        c.boundary = None;
+    }
+    Some(stamp.wrapping_sub(c.origin))
+}
+fn receive(port: u8, b: u8, stamp: u32, seq: u32) {
     let mut s = lock();
     for i in 0..LIMIT {
         let c = &mut s.slots[i];
-        if !c.started || c.port != port as usize {
+        if !c.started {
             continue;
         }
-        let t = stamp.wrapping_sub(c.origin);
-        if (t as i32) < 0 {
+        let Some(t) = input_time(c, seq, stamp) else {
+            continue;
+        };
+        if c.port != port as usize {
             continue;
         }
         let mut event = c.parser.step(b, t);
@@ -415,9 +428,14 @@ fn message(input: bool, port: usize, msg: u32, user: usize, a: usize, b: usize) 
             }
         }
         (true, MIDM_START) => {
-            let c = &mut s.slots[i];
-            if !c.started {
-                c.origin = transport::now();
+            if !s.slots[i].started {
+                let Some((boundary, origin)) = s.transport.as_ref().and_then(|t| t.input_start())
+                else {
+                    return MMSYSERR_ERROR;
+                };
+                let c = &mut s.slots[i];
+                c.boundary = Some(boundary);
+                c.origin = origin;
                 c.started = true
             }
         }
@@ -437,6 +455,10 @@ fn message(input: bool, port: usize, msg: u32, user: usize, a: usize, b: usize) 
 // Do not unwind through an application or a Windows system entry point.
 macro_rules! entry {
     ($name:ident,$input:expr) => {
+        /// # Safety
+        /// Supply valid WinMM message parameters, callbacks and writable header
+        /// storage. Queued headers and data must remain live and exclusively
+        /// available to the driver until returned to the client.
         #[unsafe(no_mangle)]
         pub unsafe extern "system" fn $name(
             port: u32,
@@ -452,6 +474,9 @@ macro_rules! entry {
 }
 entry!(midMessage, true);
 entry!(modMessage, false);
+/// # Safety
+/// The handle and message arguments must satisfy the WinMM DriverProc
+/// contract, including any pointers passed through to DefDriverProc.
 #[unsafe(no_mangle)]
 pub unsafe extern "system" fn DriverProc(
     id: usize,

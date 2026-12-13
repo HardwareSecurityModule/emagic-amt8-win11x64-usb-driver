@@ -1,234 +1,288 @@
-x86_64-unit PASS (3256 ms)
-
-running 9 tests
-test midi::tests::framing ... ok
+x86_64-unit PASS (3293 ms)
+running 11 tests
 test midi::tests::pacing ... ok
-test validation::packed_legacy_header ... ok
-test midi::tests::system_common ... ok
 test midi::tests::channel_matrix ... ok
+test midi::tests::framing ... ok
+test midi::tests::system_common ... ok
 test validation::every_realtime_interleaving ... ok
 test midi::tests::sysex_resync ... ok
 test validation::fragmented_sysex ... ok
-test validation::differential_2m ... ok
-
-test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
-
-x86_64-contracts PASS (374 ms)
-PASS ABI, 64 clients, stale handles, callback requeue, stop, reset, 25 lifecycles (handles 93 to 93)
-x86_64-loopback PASS (27905 ms)
-PASS 64 KiB, fanout, isolation, realtime, running status, malformed SysEx and reset
-i686-unit PASS (4171 ms)
-
-running 9 tests
-test midi::tests::sysex_resync ... ok
-test midi::tests::system_common ... ok
-test midi::tests::channel_matrix ... ok
-test midi::tests::pacing ... ok
-test midi::tests::framing ... ok
-test validation::every_realtime_interleaving ... ok
 test validation::packed_legacy_header ... ok
-test validation::fragmented_sysex ... ok
+test validation::start_filters_backlog_but_accepts_long_sessions ... ok
 test validation::differential_2m ... ok
+test transport::delayed_reply_and_handover ... ok
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
 
-test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+x86_64-contracts PASS (380 ms)
+PASS ABI, 64 clients, stale handles, callback requeue, stop, reset, 25 lifecycles (handles 95 to 95)
 
-i686-contracts PASS (376 ms)
-PASS ABI, 64 clients, stale handles, callback requeue, stop, reset, 25 lifecycles (handles 111 to 111)
-i686-loopback PASS (27821 ms)
+x86_64-loopback PASS (27928 ms)
 PASS 64 KiB, fanout, isolation, realtime, running status, malformed SysEx and reset
-normal-rx-x86_64 PASS (461 ms)
+
+i686-unit PASS (4196 ms)
+running 11 tests
+test midi::tests::framing ... ok
+test midi::tests::sysex_resync ... ok
+test midi::tests::pacing ... ok
+test midi::tests::system_common ... ok
+test validation::packed_legacy_header ... ok
+test validation::every_realtime_interleaving ... ok
+test midi::tests::channel_matrix ... ok
+test validation::fragmented_sysex ... ok
+test validation::start_filters_backlog_but_accepts_long_sessions ... ok
+test validation::differential_2m ... ok
+test transport::delayed_reply_and_handover ... ok
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+
+i686-contracts PASS (387 ms)
+PASS ABI, 64 clients, stale handles, callback requeue, stop, reset, 25 lifecycles (handles 113 to 113)
+
+i686-loopback PASS (27762 ms)
+PASS 64 KiB, fanout, isolation, realtime, running status, malformed SysEx and reset
+
+normal-rx-x86_64 PASS (433 ms)
 PASS shared process test
 PASS shared process test
-normal-rx-i686 PASS (456 ms)
+
+normal-rx-i686 PASS (425 ms)
 PASS shared process test
 PASS shared process test
-recovery-rx-x86_64 PASS (787 ms)
+
+recovery-rx-x86_64 PASS (774 ms)
 PASS surviving process resumed delivery after owner exit
 PASS shared process test
-recovery-rx-i686 PASS (795 ms)
+
+recovery-rx-i686 PASS (781 ms)
 PASS surviving process resumed delivery after owner exit
 PASS shared process test
-x86_64-stress-1 PASS (3960 ms)
-Mixed load: 96 clocks, callback p95 125 us max 138 us, interval error p95 1451 us max 1847 us
-Port 1: 1 received, 0 errors, 3709 ms, send p99 0 us, max 0 us
-Port 2: 2202 received, 0 errors, 2223 ms, send p99 2517 us, max 2794 us
-Port 3: 2202 received, 0 errors, 2223 ms, send p99 2518 us, max 2851 us
-Port 4: 2202 received, 0 errors, 2223 ms, send p99 2512 us, max 3120 us
-Port 5: 2202 received, 0 errors, 2223 ms, send p99 2536 us, max 2808 us
-Port 6: 2202 received, 0 errors, 2223 ms, send p99 2530 us, max 2874 us
-Port 7: 2202 received, 0 errors, 2223 ms, send p99 2533 us, max 3031 us
-Port 8: 2202 received, 0 errors, 2223 ms, send p99 2540 us, max 2832 us
-i686-stress-1 PASS (4000 ms)
-Mixed load: 96 clocks, callback p95 133 us max 279 us, interval error p95 1455 us max 1750 us
-Port 1: 1 received, 0 errors, 3743 ms, send p99 0 us, max 0 us
-Port 2: 2202 received, 0 errors, 2222 ms, send p99 2584 us, max 3628 us
-Port 3: 2202 received, 0 errors, 2222 ms, send p99 2560 us, max 3028 us
-Port 4: 2202 received, 0 errors, 2222 ms, send p99 2576 us, max 2943 us
-Port 5: 2202 received, 0 errors, 2222 ms, send p99 2582 us, max 3065 us
-Port 6: 2202 received, 0 errors, 2222 ms, send p99 2553 us, max 3103 us
-Port 7: 2202 received, 0 errors, 2222 ms, send p99 2587 us, max 2956 us
-Port 8: 2202 received, 0 errors, 2222 ms, send p99 2563 us, max 2989 us
-x86_64-stress-2 PASS (3935 ms)
-Mixed load: 96 clocks, callback p95 93 us max 194 us, interval error p95 1386 us max 1843 us
-Port 1: 1 received, 0 errors, 3684 ms, send p99 0 us, max 0 us
-Port 2: 2202 received, 0 errors, 2221 ms, send p99 2507 us, max 3926 us
-Port 3: 2202 received, 0 errors, 2223 ms, send p99 2547 us, max 3926 us
-Port 4: 2202 received, 0 errors, 2223 ms, send p99 2532 us, max 3916 us
-Port 5: 2202 received, 0 errors, 2221 ms, send p99 2539 us, max 3939 us
-Port 6: 2202 received, 0 errors, 2223 ms, send p99 2541 us, max 3925 us
-Port 7: 2202 received, 0 errors, 2223 ms, send p99 2547 us, max 3921 us
-Port 8: 2202 received, 0 errors, 2223 ms, send p99 2535 us, max 3880 us
-i686-stress-2 PASS (3964 ms)
-Mixed load: 96 clocks, callback p95 131 us max 159 us, interval error p95 1673 us max 1962 us
-Port 1: 1 received, 0 errors, 3729 ms, send p99 0 us, max 0 us
-Port 2: 2202 received, 0 errors, 2223 ms, send p99 2551 us, max 7251 us
-Port 3: 2202 received, 0 errors, 2225 ms, send p99 2574 us, max 7765 us
-Port 4: 2202 received, 0 errors, 2223 ms, send p99 2545 us, max 7277 us
-Port 5: 2202 received, 0 errors, 2225 ms, send p99 2563 us, max 7725 us
-Port 6: 2202 received, 0 errors, 2223 ms, send p99 2533 us, max 7105 us
-Port 7: 2202 received, 0 errors, 2223 ms, send p99 2561 us, max 7306 us
-Port 8: 2202 received, 0 errors, 2223 ms, send p99 2565 us, max 7339 us
-x86_64-stress-3 PASS (3969 ms)
-Mixed load: 96 clocks, callback p95 124 us max 143 us, interval error p95 1768 us max 2364 us
-Port 1: 1 received, 0 errors, 3730 ms, send p99 0 us, max 0 us
-Port 2: 2202 received, 0 errors, 2222 ms, send p99 2575 us, max 3392 us
-Port 3: 2202 received, 0 errors, 2222 ms, send p99 2543 us, max 3340 us
-Port 4: 2202 received, 0 errors, 2222 ms, send p99 2545 us, max 3419 us
-Port 5: 2202 received, 0 errors, 2222 ms, send p99 2541 us, max 3308 us
-Port 6: 2202 received, 0 errors, 2222 ms, send p99 2535 us, max 2764 us
-Port 7: 2202 received, 0 errors, 2222 ms, send p99 2548 us, max 3366 us
-Port 8: 2202 received, 0 errors, 2222 ms, send p99 2529 us, max 3134 us
-i686-stress-3 PASS (3992 ms)
-Mixed load: 96 clocks, callback p95 120 us max 210 us, interval error p95 1510 us max 1857 us
-Port 1: 1 received, 0 errors, 3750 ms, send p99 0 us, max 0 us
-Port 2: 2202 received, 0 errors, 2223 ms, send p99 2527 us, max 4440 us
-Port 3: 2202 received, 0 errors, 2222 ms, send p99 2536 us, max 4194 us
-Port 4: 2202 received, 0 errors, 2223 ms, send p99 2540 us, max 4491 us
-Port 5: 2202 received, 0 errors, 2223 ms, send p99 2524 us, max 4337 us
-Port 6: 2202 received, 0 errors, 2223 ms, send p99 2547 us, max 4395 us
-Port 7: 2202 received, 0 errors, 2222 ms, send p99 2534 us, max 4242 us
-Port 8: 2202 received, 0 errors, 2223 ms, send p99 2497 us, max 4286 us
-x86_64-stress-4 PASS (4035 ms)
-Mixed load: 96 clocks, callback p95 131 us max 155 us, interval error p95 1916 us max 5060 us
-Port 1: 1 received, 0 errors, 3794 ms, send p99 0 us, max 0 us
-Port 2: 2202 received, 0 errors, 2223 ms, send p99 2532 us, max 6068 us
-Port 3: 2202 received, 0 errors, 2223 ms, send p99 2533 us, max 6109 us
-Port 4: 2202 received, 0 errors, 2223 ms, send p99 2554 us, max 6278 us
-Port 5: 2202 received, 0 errors, 2223 ms, send p99 2537 us, max 6027 us
-Port 6: 2202 received, 0 errors, 2223 ms, send p99 2524 us, max 6231 us
-Port 7: 2202 received, 0 errors, 2223 ms, send p99 2553 us, max 6150 us
-Port 8: 2202 received, 0 errors, 2223 ms, send p99 2543 us, max 6190 us
-i686-stress-4 PASS (3988 ms)
-Mixed load: 96 clocks, callback p95 139 us max 574 us, interval error p95 1812 us max 2475 us
-Port 1: 1 received, 0 errors, 3747 ms, send p99 0 us, max 0 us
-Port 2: 2202 received, 0 errors, 2223 ms, send p99 2564 us, max 3615 us
-Port 3: 2202 received, 0 errors, 2224 ms, send p99 2534 us, max 3703 us
-Port 4: 2202 received, 0 errors, 2224 ms, send p99 2534 us, max 3642 us
-Port 5: 2202 received, 0 errors, 2224 ms, send p99 2542 us, max 3748 us
-Port 6: 2202 received, 0 errors, 2223 ms, send p99 2532 us, max 3792 us
-Port 7: 2202 received, 0 errors, 2223 ms, send p99 2529 us, max 3570 us
-Port 8: 2202 received, 0 errors, 2223 ms, send p99 2534 us, max 3659 us
-x86_64-stress-5 PASS (4004 ms)
-Mixed load: 96 clocks, callback p95 146 us max 228 us, interval error p95 1577 us max 2105 us
-Port 1: 1 received, 0 errors, 3760 ms, send p99 0 us, max 0 us
-Port 2: 2202 received, 0 errors, 2222 ms, send p99 2551 us, max 3203 us
-Port 3: 2202 received, 0 errors, 2222 ms, send p99 2539 us, max 3153 us
-Port 4: 2202 received, 0 errors, 2222 ms, send p99 2524 us, max 3041 us
-Port 5: 2202 received, 0 errors, 2222 ms, send p99 2550 us, max 3124 us
-Port 6: 2202 received, 0 errors, 2222 ms, send p99 2520 us, max 3029 us
-Port 7: 2202 received, 0 errors, 2222 ms, send p99 2541 us, max 3179 us
-Port 8: 2202 received, 0 errors, 2222 ms, send p99 2536 us, max 3021 us
-i686-stress-5 PASS (4003 ms)
-Mixed load: 96 clocks, callback p95 136 us max 317 us, interval error p95 1649 us max 1863 us
+
+x86_64-all-music PASS (12275 ms)
+Mixed load: 96 clocks, callback p95 110 us max 136 us, interval error p95 1729 us max 2105 us
+Port 1: 12000 received, 0 errors, 12020 ms, send p99 2487 us, max 5642 us
+Port 2: 12000 received, 0 errors, 12020 ms, send p99 2505 us, max 3468 us
+Port 3: 12000 received, 0 errors, 12020 ms, send p99 2505 us, max 3468 us
+Port 4: 12000 received, 0 errors, 12019 ms, send p99 2512 us, max 4098 us
+Port 5: 12000 received, 0 errors, 12020 ms, send p99 2501 us, max 3345 us
+Port 6: 12000 received, 0 errors, 12020 ms, send p99 2497 us, max 4007 us
+Port 7: 12000 received, 0 errors, 12020 ms, send p99 2505 us, max 4069 us
+Port 8: 12000 received, 0 errors, 12020 ms, send p99 2506 us, max 3448 us
+
+i686-all-music PASS (12308 ms)
+Mixed load: 96 clocks, callback p95 151 us max 172 us, interval error p95 1756 us max 2891 us
+Port 1: 12000 received, 0 errors, 12046 ms, send p99 2514 us, max 33191 us
+Port 2: 12000 received, 0 errors, 12059 ms, send p99 2518 us, max 44925 us
+Port 3: 12000 received, 0 errors, 12059 ms, send p99 2521 us, max 44788 us
+Port 4: 12000 received, 0 errors, 12059 ms, send p99 2511 us, max 44977 us
+Port 5: 12000 received, 0 errors, 12059 ms, send p99 2517 us, max 44828 us
+Port 6: 12000 received, 0 errors, 12058 ms, send p99 2517 us, max 44760 us
+Port 7: 12000 received, 0 errors, 12059 ms, send p99 2515 us, max 44953 us
+Port 8: 12000 received, 0 errors, 12059 ms, send p99 2515 us, max 44722 us
+
+x86_64-stress-1 PASS (3987 ms)
+Mixed load: 96 clocks, callback p95 126 us max 145 us, interval error p95 1741 us max 3282 us
+Port 1: 1 received, 0 errors, 3752 ms, send p99 0 us, max 0 us
+Port 2: 2202 received, 0 errors, 2222 ms, send p99 2534 us, max 5184 us
+Port 3: 2202 received, 0 errors, 2222 ms, send p99 2524 us, max 5247 us
+Port 4: 2202 received, 0 errors, 2222 ms, send p99 2526 us, max 5231 us
+Port 5: 2202 received, 0 errors, 2222 ms, send p99 2532 us, max 5165 us
+Port 6: 2202 received, 0 errors, 2222 ms, send p99 2516 us, max 5425 us
+Port 7: 2202 received, 0 errors, 2222 ms, send p99 2516 us, max 5215 us
+Port 8: 2202 received, 0 errors, 2222 ms, send p99 2515 us, max 5200 us
+
+i686-stress-1 PASS (4028 ms)
+Mixed load: 96 clocks, callback p95 131 us max 226 us, interval error p95 1560 us max 2084 us
+Port 1: 1 received, 0 errors, 3787 ms, send p99 0 us, max 0 us
+Port 2: 2202 received, 0 errors, 2223 ms, send p99 2520 us, max 3731 us
+Port 3: 2202 received, 0 errors, 2223 ms, send p99 2542 us, max 4402 us
+Port 4: 2202 received, 0 errors, 2223 ms, send p99 2506 us, max 4205 us
+Port 5: 2202 received, 0 errors, 2223 ms, send p99 2553 us, max 4085 us
+Port 6: 2202 received, 0 errors, 2223 ms, send p99 2516 us, max 4551 us
+Port 7: 2202 received, 0 errors, 2223 ms, send p99 2538 us, max 4112 us
+Port 8: 2202 received, 0 errors, 2223 ms, send p99 2511 us, max 4040 us
+
+x86_64-stress-2 PASS (3955 ms)
+Mixed load: 96 clocks, callback p95 114 us max 343 us, interval error p95 1673 us max 2066 us
+Port 1: 1 received, 0 errors, 3718 ms, send p99 0 us, max 0 us
+Port 2: 2202 received, 0 errors, 2222 ms, send p99 2513 us, max 3350 us
+Port 3: 2202 received, 0 errors, 2222 ms, send p99 2524 us, max 3332 us
+Port 4: 2202 received, 0 errors, 2222 ms, send p99 2507 us, max 3322 us
+Port 5: 2202 received, 0 errors, 2222 ms, send p99 2516 us, max 3373 us
+Port 6: 2202 received, 0 errors, 2222 ms, send p99 2532 us, max 3349 us
+Port 7: 2202 received, 0 errors, 2222 ms, send p99 2504 us, max 3316 us
+Port 8: 2202 received, 0 errors, 2222 ms, send p99 2529 us, max 3353 us
+
+i686-stress-2 PASS (4001 ms)
+Mixed load: 96 clocks, callback p95 129 us max 141 us, interval error p95 1704 us max 1845 us
+Port 1: 1 received, 0 errors, 3762 ms, send p99 0 us, max 0 us
+Port 2: 2202 received, 0 errors, 2222 ms, send p99 2520 us, max 3392 us
+Port 3: 2202 received, 0 errors, 2222 ms, send p99 2508 us, max 2927 us
+Port 4: 2202 received, 0 errors, 2222 ms, send p99 2515 us, max 3896 us
+Port 5: 2202 received, 0 errors, 2222 ms, send p99 2522 us, max 4119 us
+Port 6: 2202 received, 0 errors, 2222 ms, send p99 2526 us, max 4050 us
+Port 7: 2202 received, 0 errors, 2222 ms, send p99 2517 us, max 3369 us
+Port 8: 2202 received, 0 errors, 2222 ms, send p99 2549 us, max 4141 us
+
+x86_64-stress-3 PASS (3995 ms)
+Mixed load: 96 clocks, callback p95 133 us max 499 us, interval error p95 1968 us max 2291 us
+Port 1: 1 received, 0 errors, 3754 ms, send p99 0 us, max 0 us
+Port 2: 2202 received, 0 errors, 2223 ms, send p99 2515 us, max 3262 us
+Port 3: 2202 received, 0 errors, 2222 ms, send p99 2536 us, max 3321 us
+Port 4: 2202 received, 0 errors, 2223 ms, send p99 2505 us, max 3349 us
+Port 5: 2202 received, 0 errors, 2223 ms, send p99 2526 us, max 3020 us
+Port 6: 2202 received, 0 errors, 2223 ms, send p99 2543 us, max 3238 us
+Port 7: 2202 received, 0 errors, 2222 ms, send p99 2550 us, max 3216 us
+Port 8: 2202 received, 0 errors, 2223 ms, send p99 2566 us, max 3287 us
+
+i686-stress-3 PASS (4001 ms)
+Mixed load: 96 clocks, callback p95 131 us max 146 us, interval error p95 1614 us max 2108 us
+Port 1: 1 received, 0 errors, 3763 ms, send p99 0 us, max 0 us
+Port 2: 2202 received, 0 errors, 2223 ms, send p99 2524 us, max 3256 us
+Port 3: 2202 received, 0 errors, 2222 ms, send p99 2521 us, max 3139 us
+Port 4: 2202 received, 0 errors, 2223 ms, send p99 2539 us, max 3212 us
+Port 5: 2202 received, 0 errors, 2223 ms, send p99 2505 us, max 3197 us
+Port 6: 2202 received, 0 errors, 2223 ms, send p99 2529 us, max 3093 us
+Port 7: 2202 received, 0 errors, 2223 ms, send p99 2525 us, max 3193 us
+Port 8: 2202 received, 0 errors, 2223 ms, send p99 2513 us, max 3181 us
+
+x86_64-stress-4 PASS (4001 ms)
+Mixed load: 96 clocks, callback p95 133 us max 380 us, interval error p95 1475 us max 2280 us
 Port 1: 1 received, 0 errors, 3767 ms, send p99 0 us, max 0 us
-Port 2: 2202 received, 0 errors, 2227 ms, send p99 2560 us, max 9351 us
-Port 3: 2202 received, 0 errors, 2226 ms, send p99 2531 us, max 9231 us
-Port 4: 2202 received, 0 errors, 2226 ms, send p99 2539 us, max 9425 us
-Port 5: 2202 received, 0 errors, 2226 ms, send p99 2525 us, max 9665 us
-Port 6: 2202 received, 0 errors, 2227 ms, send p99 2564 us, max 9688 us
-Port 7: 2202 received, 0 errors, 2227 ms, send p99 2553 us, max 9150 us
-Port 8: 2202 received, 0 errors, 2226 ms, send p99 2526 us, max 9291 us
-x86_64-clock-1 PASS (5188 ms)
+Port 2: 2202 received, 0 errors, 2221 ms, send p99 2585 us, max 5433 us
+Port 3: 2202 received, 0 errors, 2221 ms, send p99 2596 us, max 5169 us
+Port 4: 2202 received, 0 errors, 2221 ms, send p99 2585 us, max 5414 us
+Port 5: 2202 received, 0 errors, 2221 ms, send p99 2583 us, max 5453 us
+Port 6: 2202 received, 0 errors, 2221 ms, send p99 2594 us, max 5374 us
+Port 7: 2202 received, 0 errors, 2221 ms, send p99 2583 us, max 5536 us
+Port 8: 2202 received, 0 errors, 2221 ms, send p99 2599 us, max 5305 us
+
+i686-stress-4 PASS (3962 ms)
+Mixed load: 96 clocks, callback p95 124 us max 187 us, interval error p95 1422 us max 1841 us
+Port 1: 1 received, 0 errors, 3723 ms, send p99 0 us, max 0 us
+Port 2: 2202 received, 0 errors, 2222 ms, send p99 2518 us, max 2953 us
+Port 3: 2202 received, 0 errors, 2222 ms, send p99 2558 us, max 3628 us
+Port 4: 2202 received, 0 errors, 2222 ms, send p99 2544 us, max 3646 us
+Port 5: 2202 received, 0 errors, 2222 ms, send p99 2516 us, max 3878 us
+Port 6: 2202 received, 0 errors, 2222 ms, send p99 2537 us, max 3807 us
+Port 7: 2202 received, 0 errors, 2222 ms, send p99 2529 us, max 3182 us
+Port 8: 2202 received, 0 errors, 2222 ms, send p99 2505 us, max 2973 us
+
+x86_64-stress-5 PASS (4033 ms)
+Mixed load: 96 clocks, callback p95 118 us max 276 us, interval error p95 1395 us max 3418 us
+Port 1: 1 received, 0 errors, 3794 ms, send p99 0 us, max 0 us
+Port 2: 2202 received, 0 errors, 2224 ms, send p99 2540 us, max 6101 us
+Port 3: 2202 received, 0 errors, 2224 ms, send p99 2575 us, max 6143 us
+Port 4: 2202 received, 0 errors, 2224 ms, send p99 2549 us, max 6207 us
+Port 5: 2202 received, 0 errors, 2224 ms, send p99 2568 us, max 6164 us
+Port 6: 2202 received, 0 errors, 2224 ms, send p99 2577 us, max 6123 us
+Port 7: 2202 received, 0 errors, 2224 ms, send p99 2557 us, max 6274 us
+Port 8: 2202 received, 0 errors, 2224 ms, send p99 2578 us, max 6181 us
+
+i686-stress-5 PASS (4019 ms)
+Mixed load: 96 clocks, callback p95 143 us max 208 us, interval error p95 1771 us max 3981 us
+Port 1: 1 received, 0 errors, 3786 ms, send p99 0 us, max 0 us
+Port 2: 2202 received, 0 errors, 2222 ms, send p99 2554 us, max 5384 us
+Port 3: 2202 received, 0 errors, 2222 ms, send p99 2546 us, max 5179 us
+Port 4: 2202 received, 0 errors, 2222 ms, send p99 2549 us, max 5472 us
+Port 5: 2202 received, 0 errors, 2222 ms, send p99 2494 us, max 5322 us
+Port 6: 2202 received, 0 errors, 2222 ms, send p99 2541 us, max 5449 us
+Port 7: 2202 received, 0 errors, 2222 ms, send p99 2506 us, max 5423 us
+Port 8: 2202 received, 0 errors, 2222 ms, send p99 2547 us, max 5427 us
+
+x86_64-clock-1 PASS (5179 ms)
 clock: 240 clocks, 0 verified dumps
-sender-late p50=0.0 p95=564.3 p99=1496.4 max=3543.2 us
-send-call p50=11.4 p95=37.1 p99=80.9 max=745.4 us
-call-to-callback p50=12.8 p95=39.0 p99=89.0 max=743.2 us
-absolute-period-error p50=76.7 p95=879.7 p99=3281.6 max=3606.5 us
-x86_64-dump-1 PASS (5169 ms)
+sender-late p50=0.5 p95=407.6 p99=1851.2 max=5454.6 us
+send-call p50=10.2 p95=40.3 p99=52.8 max=111.1 us
+call-to-callback p50=11.2 p95=41.2 p99=48.8 max=52.3 us
+absolute-period-error p50=66.6 p95=574.2 p99=3318.2 max=5337.1 us
+
+x86_64-dump-1 PASS (5187 ms)
 dump: 240 clocks, 1 verified dumps
-sender-late p50=6.5 p95=317.9 p99=1148.1 max=9937.2 us
-send-call p50=10.1 p95=34.3 p99=53.5 max=76.4 us
-call-to-callback p50=11.7 p95=43.4 p99=59.5 max=91.7 us
-absolute-period-error p50=80.1 p95=624.1 p99=1653.5 max=9974.2 us
-i686-clock-1 PASS (5184 ms)
+sender-late p50=0.0 p95=713.0 p99=3633.2 max=9733.4 us
+send-call p50=8.1 p95=24.8 p99=48.6 max=1408.1 us
+call-to-callback p50=8.6 p95=30.3 p99=49.5 max=121.9 us
+absolute-period-error p50=70.7 p95=1180.1 p99=7448.6 max=9734.1 us
+
+i686-clock-1 PASS (5177 ms)
 clock: 240 clocks, 0 verified dumps
-sender-late p50=0.1 p95=413.2 p99=3523.8 max=8561.6 us
-send-call p50=14.9 p95=35.4 p99=80.2 max=892.4 us
-call-to-callback p50=15.8 p95=33.5 p99=80.3 max=583.3 us
-absolute-period-error p50=96.5 p95=1057.1 p99=3678.0 max=8570.8 us
-i686-dump-1 PASS (5169 ms)
+sender-late p50=32.9 p95=807.3 p99=8656.7 max=11475.8 us
+send-call p50=11.7 p95=43.4 p99=124.0 max=690.0 us
+call-to-callback p50=10.1 p95=38.9 p99=72.1 max=99.1 us
+absolute-period-error p50=106.1 p95=1715.6 p99=10331.9 max=11481.7 us
+
+i686-dump-1 PASS (5166 ms)
 dump: 240 clocks, 1 verified dumps
-sender-late p50=0.7 p95=500.3 p99=1344.5 max=1722.9 us
-send-call p50=13.3 p95=40.3 p99=57.7 max=86.2 us
-call-to-callback p50=14.4 p95=38.2 p99=64.1 max=74.2 us
-absolute-period-error p50=94.0 p95=685.3 p99=1468.6 max=1722.9 us
-x86_64-clock-2 PASS (5167 ms)
+sender-late p50=0.1 p95=688.2 p99=5645.2 max=12521.7 us
+send-call p50=9.9 p95=19.0 p99=48.1 max=57.8 us
+call-to-callback p50=8.4 p95=23.2 p99=43.6 max=55.6 us
+absolute-period-error p50=110.0 p95=2876.7 p99=6917.3 max=12523.6 us
+
+x86_64-clock-2 PASS (5176 ms)
 clock: 240 clocks, 0 verified dumps
-sender-late p50=0.0 p95=672.3 p99=2630.3 max=3775.7 us
-send-call p50=12.6 p95=38.5 p99=88.4 max=409.4 us
-call-to-callback p50=13.9 p95=37.7 p99=91.3 max=407.5 us
-absolute-period-error p50=80.8 p95=1016.5 p99=2698.3 max=3780.5 us
-x86_64-dump-2 PASS (5162 ms)
+sender-late p50=0.0 p95=569.4 p99=3253.3 max=15485.7 us
+send-call p50=11.7 p95=37.3 p99=113.0 max=704.4 us
+call-to-callback p50=12.7 p95=28.7 p99=50.9 max=167.1 us
+absolute-period-error p50=85.6 p95=1158.6 p99=7852.0 max=15488.5 us
+
+x86_64-dump-2 PASS (5185 ms)
 dump: 240 clocks, 1 verified dumps
-sender-late p50=0.8 p95=611.5 p99=1295.1 max=3594.9 us
-send-call p50=11.7 p95=38.6 p99=66.2 max=222.1 us
-call-to-callback p50=12.9 p95=41.6 p99=77.5 max=221.4 us
-absolute-period-error p50=95.8 p95=840.5 p99=2960.0 max=3575.6 us
-i686-clock-2 PASS (5165 ms)
+sender-late p50=0.0 p95=778.8 p99=5707.3 max=12423.8 us
+send-call p50=8.1 p95=20.8 p99=55.4 max=70.7 us
+call-to-callback p50=7.1 p95=23.0 p99=54.1 max=90.6 us
+absolute-period-error p50=85.2 p95=1841.4 p99=6783.4 max=12424.1 us
+
+i686-clock-2 PASS (5172 ms)
 clock: 240 clocks, 0 verified dumps
-sender-late p50=5.5 p95=880.3 p99=4262.9 max=7447.5 us
-send-call p50=13.3 p95=31.6 p99=66.8 max=143.3 us
-call-to-callback p50=13.9 p95=43.4 p99=74.0 max=141.1 us
-absolute-period-error p50=109.9 p95=1154.0 p99=4832.9 max=7349.0 us
-i686-dump-2 PASS (5170 ms)
+sender-late p50=0.6 p95=1284.8 p99=6807.4 max=13484.5 us
+send-call p50=11.5 p95=23.2 p99=79.7 max=272.4 us
+call-to-callback p50=9.9 p95=24.1 p99=63.8 max=145.6 us
+absolute-period-error p50=101.9 p95=4900.9 p99=7896.2 max=13490.6 us
+
+i686-dump-2 PASS (5164 ms)
 dump: 240 clocks, 1 verified dumps
-sender-late p50=0.1 p95=315.9 p99=1265.8 max=6290.8 us
-send-call p50=13.0 p95=47.0 p99=71.5 max=90.9 us
-call-to-callback p50=14.4 p95=57.1 p99=93.2 max=572.8 us
-absolute-period-error p50=82.7 p95=649.7 p99=4746.9 max=6290.1 us
-x86_64-clock-3 PASS (5167 ms)
+sender-late p50=36.4 p95=598.0 p99=5080.3 max=13033.0 us
+send-call p50=10.3 p95=19.6 p99=63.1 max=129.5 us
+call-to-callback p50=8.7 p95=19.5 p99=54.7 max=60.4 us
+absolute-period-error p50=99.7 p95=2081.3 p99=5422.5 max=12880.8 us
+
+x86_64-clock-3 PASS (5173 ms)
 clock: 240 clocks, 0 verified dumps
-sender-late p50=7.6 p95=903.6 p99=4681.3 max=9851.0 us
-send-call p50=11.2 p95=35.7 p99=129.9 max=653.7 us
-call-to-callback p50=12.4 p95=36.4 p99=128.4 max=651.0 us
-absolute-period-error p50=109.2 p95=2068.8 p99=7776.4 max=9840.5 us
-x86_64-dump-3 PASS (5169 ms)
+sender-late p50=42.7 p95=923.1 p99=4444.0 max=11086.7 us
+send-call p50=9.7 p95=23.1 p99=64.2 max=94.1 us
+call-to-callback p50=8.8 p95=28.6 p99=74.6 max=82.1 us
+absolute-period-error p50=106.3 p95=3335.1 p99=7486.9 max=11091.2 us
+
+x86_64-dump-3 PASS (5166 ms)
 dump: 240 clocks, 1 verified dumps
-sender-late p50=1.6 p95=469.7 p99=875.8 max=2443.2 us
-send-call p50=9.9 p95=30.7 p99=69.2 max=192.3 us
-call-to-callback p50=10.5 p95=31.2 p99=70.1 max=186.2 us
-absolute-period-error p50=95.9 p95=591.9 p99=1252.1 max=2442.7 us
-i686-clock-3 PASS (5165 ms)
+sender-late p50=32.9 p95=1555.8 p99=5826.0 max=7991.6 us
+send-call p50=8.0 p95=24.3 p99=91.4 max=127.6 us
+call-to-callback p50=6.5 p95=28.0 p99=92.7 max=125.6 us
+absolute-period-error p50=118.2 p95=2532.3 p99=6691.0 max=7992.1 us
+
+i686-clock-3 PASS (5164 ms)
 clock: 240 clocks, 0 verified dumps
-sender-late p50=9.5 p95=692.4 p99=2415.2 max=8291.4 us
-send-call p50=14.6 p95=41.9 p99=105.8 max=473.7 us
-call-to-callback p50=16.6 p95=45.6 p99=88.8 max=472.9 us
-absolute-period-error p50=102.6 p95=822.8 p99=2711.2 max=8287.8 us
-i686-dump-3 PASS (5169 ms)
+sender-late p50=18.2 p95=1221.6 p99=4498.0 max=10027.4 us
+send-call p50=11.8 p95=51.2 p99=101.4 max=1199.4 us
+call-to-callback p50=9.8 p95=44.0 p99=100.0 max=1197.0 us
+absolute-period-error p50=110.6 p95=1635.4 p99=4916.9 max=9974.4 us
+
+i686-dump-3 PASS (5173 ms)
 dump: 240 clocks, 1 verified dumps
-sender-late p50=11.6 p95=722.1 p99=2568.9 max=4617.3 us
-send-call p50=12.6 p95=39.9 p99=71.4 max=272.8 us
-call-to-callback p50=12.7 p95=37.2 p99=69.5 max=278.6 us
-absolute-period-error p50=115.5 p95=952.0 p99=3124.3 max=4616.9 us
-isolated-setup PASS (3796 ms)
+sender-late p50=0.0 p95=786.7 p99=3458.1 max=8417.5 us
+send-call p50=10.1 p95=32.1 p99=108.3 max=148.1 us
+call-to-callback p50=8.3 p95=29.1 p99=47.9 max=145.8 us
+absolute-period-error p50=81.6 p95=1276.0 p99=3585.2 max=8420.0 us
+
+isolated-setup PASS (3655 ms)
 PASS isolated install, occupied slot avoidance, ownership-aware uninstall
 PASS blocked probe 10
 PASS blocked probe 11
 PASS blocked probe 12
 PASS blocked probe 13
 PASS blocked probe 14
-offline-signature PASS (1840 ms)
+
+offline-signature PASS (1559 ms)
 PASS sample1
 PASS sample2
 member=1 WinVerifyTrust=800b0109 SetupVerifyInfFile=800b0109
 PASS sign-test
+PASS backup inventory, corruption and offline file restore

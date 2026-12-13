@@ -139,6 +139,7 @@ impl Shared {
             b.len = 0;
             b.ok = 0;
             b.completed = b.request;
+            self.at(REPLY).set();
         }
         Some(f(b))
     }
@@ -196,7 +197,11 @@ impl Shared {
             }
             let _sd = Local(sa.lpSecurityDescriptor);
             let id = stats.AuthenticationId;
-            let mode = if cfg!(feature = "simulation") {
+            let test_mode;
+            let mode = if cfg!(test) {
+                test_mode = format!("Test{}", std::process::id());
+                &test_mode
+            } else if cfg!(feature = "simulation") {
                 "Sim"
             } else {
                 "086A"

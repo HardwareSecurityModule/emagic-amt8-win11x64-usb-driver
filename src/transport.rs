@@ -39,9 +39,29 @@ pub fn now() -> u32 {
 fn wait(handles: &[HANDLE], delay: u32) -> u32 {
     unsafe { WaitForMultipleObjects(handles.len() as u32, handles.as_ptr(), 0, delay) }
 }
-fn priority() {
-    unsafe {
-        SetThreadPriority(GetCurrentThread(), THREAD_PRIORITY_ABOVE_NORMAL);
+// Only driver-owned workers opt in. Never change a DAW's calling thread.
+// A raw HANDLE keeps this guard !Send so it reverts on the registering thread.
+struct AudioWorker(HANDLE);
+impl AudioWorker {
+    fn enter() -> Self {
+        unsafe {
+            SetThreadPriority(GetCurrentThread(), THREAD_PRIORITY_ABOVE_NORMAL);
+            let mut index = 0;
+            // A null handle leaves the original priority in force, e.g. MMCSS disabled.
+            Self(AvSetMmThreadCharacteristicsW(
+                windows_sys::w!("Audio"),
+                &mut index,
+            ))
+        }
+    }
+}
+impl Drop for AudioWorker {
+    fn drop(&mut self) {
+        if !self.0.is_null() {
+            unsafe {
+                AvRevertMmThreadCharacteristics(self.0);
+            }
+        }
     }
 }
 fn sleep(ms: u32) {
@@ -109,10 +129,18 @@ impl Transport {
             let _ = worker.join();
         }
     }
+    pub fn input_start(&self) -> Option<(u32, u32)> {
+        self.shared.with_bus(|b| (b.written, now()))
+    }
     fn packet(&self, data: &[u8]) -> Option<()> {
+        self.submit(data, 2000)
+    }
+    // WRITER serializes callers. A timeout cannot retract a USB transfer.
+    // Refuse to overwrite it until completion or owner cancellation.
+    fn submit(&self, data: &[u8], timeout: u32) -> Option<()> {
         let s = &self.shared;
         let seq = s.with_bus(|b| {
-            if b.online == 0 {
+            if b.online == 0 || b.request != b.completed {
                 return None;
             }
             b.bytes[..data.len()].copy_from_slice(data);
@@ -122,11 +150,17 @@ impl Transport {
             Some(b.request)
         })??;
         s.at(KICK).set();
-        if s.at(REPLY).wait(2000) != WAIT_OBJECT_0 {
-            return None;
+        let start = now();
+        loop {
+            let remaining = timeout.saturating_sub(now().wrapping_sub(start));
+            if remaining == 0 || wait(&[s.quit.0, s.at(REPLY).0], remaining) != 1 {
+                return None;
+            }
+            let (completed, ok) = s.with_bus(|b| (b.completed, b.ok))?;
+            if completed == seq {
+                return (ok != 0).then_some(());
+            }
         }
-        s.with_bus(|b| b.completed == seq && b.ok != 0)?
-            .then_some(())
     }
     pub fn transmit(&self, port: usize, data: &[u8]) -> bool {
         self.send(port, data).is_some()
@@ -252,23 +286,31 @@ fn serve(s: &Shared, mut dev: Device, mut route: midi::Router) -> Option<()> {
         ingest(s, &mut route, &buf[..n])?;
     }
 }
+fn offline(s: &Shared) -> Option<()> {
+    s.with_bus(|b| {
+        b.online = 0;
+        if b.completed != b.request {
+            b.completed = b.request;
+            b.ok = 0;
+            b.len = 0;
+            s.at(REPLY).set();
+        }
+    })
+}
 fn owner(s: &Shared) {
-    priority();
+    let _audio = AudioWorker::enter();
     loop {
         let result = wait(&[s.quit.0, s.at(LEADER).0], INFINITE);
         if result != 1 && result != WAIT_ABANDONED + 1 {
             break;
         }
-        s.with_bus(|b| {
-            b.online = 0;
-            b.completed = b.request;
-            b.ok = 0
-        });
         let mut route = midi::Router::new();
-        if let Some(dev) = Device::attach(&mut route) {
+        if offline(s).is_some()
+            && let Some(dev) = Device::attach(&mut route)
+        {
             serve(s, dev, route);
         }
-        s.with_bus(|b| b.online = 0);
+        offline(s);
         unsafe {
             ReleaseMutex(s.at(LEADER).0);
         }
@@ -278,7 +320,7 @@ fn owner(s: &Shared) {
     }
 }
 fn listen(s: &Shared, mut cursor: u32, mut epoch: u32) {
-    priority();
+    let _audio = AudioWorker::enter();
     let lease = (0..READERS).find_map(|i| s.at(LEASE + i).acquire(0).map(|g| (i, g)));
     let mut events = [s.quit.0, std::ptr::null_mut()];
     let (count, timeout) = if let Some((i, _)) = &lease {
@@ -316,13 +358,65 @@ fn listen(s: &Shared, mut cursor: u32, mut epoch: u32) {
         if lost {
             crate::discontinuity()
         }
-        for x in &batch[..n] {
+        let first = cursor.wrapping_sub(n as u32);
+        for (i, x) in batch[..n].iter().enumerate() {
             if x.port < 8 {
-                crate::receive(x.port, x.byte, x.stamp)
+                crate::receive(x.port, x.byte, x.stamp, first.wrapping_add(i as u32))
             }
         }
     }
     if let Some((i, _)) = &lease {
         s.with_bus(|b| b.listeners &= !(1 << i));
     }
+}
+
+#[cfg(test)]
+#[test]
+fn delayed_reply_and_handover() {
+    let s = Arc::new(Shared::create().unwrap());
+    let t = Transport {
+        shared: s.clone(),
+        threads: Mutex::new(Vec::new()),
+        timer: false,
+    };
+    s.with_bus(|b| {
+        b.online = 1;
+        b.request = u32::MAX;
+        b.completed = b.request;
+    })
+    .unwrap();
+    assert!(t.submit(&[1], 5).is_none());
+    assert_eq!(s.at(KICK).wait(0), WAIT_OBJECT_0);
+    assert!(t.submit(&[2], 5).is_none());
+    s.with_bus(|b| {
+        assert_eq!((b.request, b.bytes[0]), (0, 1));
+        b.completed = b.request;
+        b.ok = 1;
+    })
+    .unwrap();
+    thread::scope(|scope| {
+        scope.spawn(|| {
+            assert_eq!(s.at(KICK).wait(2000), WAIT_OBJECT_0);
+            s.at(REPLY).set(); // previous completion signalled late
+            sleep(20);
+            s.with_bus(|b| {
+                assert_eq!(b.request, 1);
+                b.completed = b.request;
+                b.ok = 1;
+            })
+            .unwrap();
+            s.at(REPLY).set();
+            assert_eq!(s.at(KICK).wait(2000), WAIT_OBJECT_0);
+            offline(&s).unwrap();
+        });
+        assert!(t.packet(&[3]).is_some());
+        assert!(t.packet(&[4]).is_none());
+    });
+    s.with_bus(|b| {
+        assert_eq!(
+            (b.online, b.completed, b.request, b.len, b.ok),
+            (0, 2, 2, 0, 0)
+        )
+    })
+    .unwrap();
 }

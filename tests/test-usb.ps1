@@ -36,3 +36,37 @@ foreach($test in 'sample1','sample2','sign-test'){
         Write-Output "PASS $test"
     }finally{Pop-Location}
 }
+
+$caseDir=New-Item -Type Directory -Path ("test-output\inventory-"+[guid]::NewGuid())
+Push-Location $caseDir
+try {
+    function Test-AmtInventory([int]$Expected){
+        & "$bin\offline-test.exe" inventory-test
+        if($LASTEXITCODE -ne $Expected){throw "Inventory result $LASTEXITCODE expected $Expected"}
+    }
+    New-Item -Type Directory store\amd64,previous | Out-Null
+    Set-Content store\original.inf 'original'
+    Set-Content store\original.cat 'catalog'
+    Set-Content store\amd64\driver.sys 'payload'
+    Copy-Item store\original.inf previous
+    Test-AmtInventory 11
+    Copy-Item store\original.cat previous
+    Test-AmtInventory 11
+    Copy-Item store\amd64 previous -Recurse
+    Test-AmtInventory 0
+    foreach($path in 'original.inf','original.cat','amd64\driver.sys'){
+        $bytes=[IO.File]::ReadAllBytes((Resolve-Path "store\$path").Path)
+        $bytes[0]=$bytes[0] -bxor 1
+        [IO.File]::WriteAllBytes((Resolve-Path "previous\$path").Path,$bytes)
+        Test-AmtInventory 11
+        Copy-Item "store\$path" "previous\$path" -Force
+    }
+    Test-AmtInventory 0
+    Copy-Item previous restored -Recurse
+    Set-Content previous\extra.inf 'unexpected'
+    Test-AmtInventory 11
+    foreach($p in 'original.inf','original.cat','amd64\driver.sys'){
+        if((Get-FileHash "store\$p").Hash -ne (Get-FileHash "restored\$p").Hash){throw 'Restore mismatch'}
+    }
+    Write-Output 'PASS backup inventory, corruption and offline file restore'
+}finally{Pop-Location}

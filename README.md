@@ -1,10 +1,18 @@
 This is a fully native Windows 11 driver for the emagic amt8 - bringing your old hardware back to life
 
-## AMT8 Native 2.0.0 | Rust development build
+## AMT8 Native 2.0.0 | Rust driver for Windows 11 x64
 
 Use eight inputs and eight outputs from 32-bit and 64-bit WinMM applications in the same Windows logon. The driver loads inside each application. An elected owner handles WinUSB requests. Other clients share the device through Windows file mappings, mutexes and events.
 
-This unsigned local build is under test. The [published 1.1.1 release](https://github.com/HardwareSecurityModule/emagic-amt8-win11x64-usb-driver/releases/tag/v1.1.1) remains available. See the [2.0 test report](docs/2.0-results.md) and [validation guide](docs/TESTING.md).
+**[Download the 2.0.0 installer](https://github.com/HardwareSecurityModule/emagic-amt8-win11x64-usb-driver/releases/download/v2.0.0/AMT8-Native-2.0.0-Windows-x64-Setup.exe)** · [Release notes and checksums](https://github.com/HardwareSecurityModule/emagic-amt8-win11x64-usb-driver/releases/tag/v2.0.0) · [Previous 1.1.1 release](https://github.com/HardwareSecurityModule/emagic-amt8-win11x64-usb-driver/releases/tag/v1.1.1)
+
+Both WinMM driver DLLs have been rewritten in **Rust**. Version 2.0 adds Windows multimedia scheduling for the driver workers, handles long sessions and delayed replies, and verifies driver backups before USB replacement. The installer is unsigned. Close MIDI apps and remove previous packaged versions before installing. See [installation and limits](#installation-and-limits).
+
+### Tested on Windows 11
+
+All **36 automated cases passed**. The eight-port simulation delivered 192,000 ordered notes and controller messages across the two builds. Physical port 8 loopback returned 9,600 notes and controller messages and 960 standalone clock ticks on the release build. Studio testing included Ableton Live and TX81Z Edit running together with SysEx.
+
+See the [test report and timing comparisons](docs/2.0-results.md), [validation guide](docs/TESTING.md) and [security and code quality review](docs/AUDIT-2.0.0.md). Timing improved in most measurements, with occasional sender delays still visible.
 
 ### Driver design
 
@@ -32,6 +40,8 @@ For DLLs and harnesses only, run `.\scripts\build.ps1 -Tools $tools`. Cargo uses
 Back up studio settings. Read [Getting started](docs/Getting%20started.txt) and [USB setup and recovery](docs/USB-RECOVERY.txt). Close MIDI applications, including background MIDI clients. Remove any previous packaged AMT8 Native version before installing. Keep the current WinUSB association if working. Setup does not support running two driver generations on the same device. Opening an AMT8 can reset active notes.
 
 Use **AMT8-in:1** through **AMT8-in:8** and **AMT8-out:1** through **AMT8-out:8**. Supports one physical AMT8 and up to 64 client handles per process. The first 16 receiving processes use event notifications. Further processes poll. The USB protocol can associate incoming real-time bytes with the last selected input, so avoid multiple clock sources. F5 and FF are reserved for framing. Timestamped WinMM streams are unsupported. Send large SysEx messages on a separate thread and keep time-sensitive notes and CC on another output. Windows scheduling and MIDI serialization affect timing.
+
+The [Rust audit and follow-up](docs/AUDIT-2.0.0.md) describe the 2.0.0 release checks and outstanding risks.
 
 The [earlier C review](docs/AUDIT.md), [1.x measurements](docs/MEASUREMENTS.md) and [1.1.1 hardware report](docs/hardware-test.md) are historical. They do not cover this Rust implementation.
 

@@ -141,3 +141,26 @@ fn fragmented_sysex() {
         assert_eq!(parser.step(0, 4), Event::None)
     }
 }
+
+#[test]
+fn start_filters_backlog_but_accepts_long_sessions() {
+    let mut c = super::Client {
+        origin: 50,
+        boundary: Some(0),
+        ..Default::default()
+    };
+    assert_eq!(super::input_time(&mut c, u32::MAX, 50), None);
+    for (i, t) in [0u32, 0x7fffffff, 0x80000000, u32::MAX, 0, 1]
+        .into_iter()
+        .enumerate()
+    {
+        assert_eq!(
+            super::input_time(&mut c, i as u32, t.wrapping_add(50)),
+            Some(t)
+        );
+    }
+    c.boundary = Some(9);
+    c.origin = u32::MAX;
+    assert_eq!(super::input_time(&mut c, 8, u32::MAX), None);
+    assert_eq!(super::input_time(&mut c, 9, 0), Some(1));
+}

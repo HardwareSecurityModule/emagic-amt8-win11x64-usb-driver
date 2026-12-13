@@ -2,13 +2,15 @@
 // Hardware-free driver-entry test. Never loads the USB build.
 #include "amt.h"
 #define DIE(x) do{if(!(x)){fprintf(stderr,"Check failed at %d: %s\n",__LINE__,#x);exit(2);}}while(0)
-enum { PORTS=8, NOTES=2202, BULK=8192 };
+enum { PORTS=8, MAX_NOTES=12000, BULK=8192 };
+static BOOL all_music;
+static unsigned notes=2202;
 typedef struct {
     Word input,output;
     MIDIHDR hdr;
     BYTE data[BULK];
     volatile LONG count,errors;
-    DWORD latency[NOTES];
+    DWORD latency[MAX_NOTES];
     DWORD elapsed;
 } Channel;
 static Channel ch[PORTS];
@@ -50,10 +52,13 @@ static void CALLBACK on_data(HMIDI ignored,UINT kind,Word instance,Word p,Word s
             return;
         }
         DWORD n=(DWORD)s->count;
-        if(!instance || p!=short_message((unsigned)instance,n)) InterlockedIncrement(&s->errors);
+        if((!instance && !all_music) || p!=short_message((unsigned)instance,n)) InterlockedIncrement(&s->errors);
         InterlockedIncrement(&s->count);
     }else if(kind==MIM_LONGDATA){
-        if(((MIDIHDR*)p)->dwBytesRecorded) InterlockedIncrement(&s->count);
+        if(((MIDIHDR*)p)->dwBytesRecorded){
+            if(all_music || instance) InterlockedIncrement(&s->errors);
+            InterlockedIncrement(&s->count);
+        }
     }else if(kind==MIM_LONGERROR || kind==MIM_ERROR) InterlockedIncrement(&s->errors);
 }
 static DWORD WINAPI push(void *arg){
@@ -61,14 +66,14 @@ static DWORD WINAPI push(void *arg){
     Channel *s=ch+i;
     WaitForSingleObject(start,INFINITE);
     DWORD t=monotonic_ms();
-    if(!i){
+    if(!i && !all_music){
         MIDIHDR hdr={.lpData=(char*)payload,.dwBufferLength=BULK};
         DIE(!tx(0,MODM_PREPARE,s->output,(Word)&hdr,sizeof hdr));
         DIE(!tx(0,MODM_LONGDATA,s->output,(Word)&hdr,sizeof hdr));
         DIE(!tx(0,MODM_UNPREPARE,s->output,(Word)&hdr,sizeof hdr));
     }else{
         Sleep(25);
-        for(unsigned n=0;n<NOTES;n++){
+        for(unsigned n=0;n<notes;n++){
             DWORD msg=short_message(i,n);
             LARGE_INTEGER a,b;
             QueryPerformanceCounter(&a);
@@ -84,7 +89,10 @@ static int compare(const void *a,const void *b){
     DWORD x=*(const DWORD*)a,y=*(const DWORD*)b;
     return (x>y)-(x<y);
 }
-int main(void){
+int main(int argc,char **argv){
+    DIE(argc==1 || (argc==2 && !strcmp(argv[1],"all-music")));
+    all_music=argc==2;
+    if(all_music)notes=MAX_NOTES;
     WCHAR path[MAX_PATH];
     DIE(GetModuleFileNameW(NULL,path,MAX_PATH)<MAX_PATH-30);
     wcscpy(wcsrchr(path,L'\\')+1,L"amt8-simulation.dll");
@@ -134,11 +142,11 @@ int main(void){
     for(unsigned i=0;i<PORTS;i++){
         Channel *s=ch+i;
         CloseHandle(threads[i]);
-        qsort(s->latency,NOTES,sizeof(DWORD),compare);
+        qsort(s->latency,notes,sizeof(DWORD),compare);
         printf("Port %u: %ld received, %ld errors, %lu ms, send p99 %lu us, max %lu us\n",
-            i+1,s->count,s->errors,s->elapsed,s->latency[NOTES*99/100],s->latency[NOTES-1]);
-        if(s->count!=(i?NOTES:1) || s->errors) failed=1;
-        if(!i && (s->hdr.dwBytesRecorded!=BULK || memcmp(payload,s->data,BULK))) failed=1;
+            i+1,s->count,s->errors,s->elapsed,s->latency[notes*99/100],s->latency[notes-1]);
+        if(s->count!=(LONG)((i || all_music)?notes:1) || s->errors) failed=1;
+        if(!all_music && !i && (s->hdr.dwBytesRecorded!=BULK || memcmp(payload,s->data,BULK))) failed=1;
         DIE(!rx(i,MIDM_RESET,s->input,0,0));
         DIE(!rx(i,MIDM_UNPREPARE,s->input,(Word)&s->hdr,sizeof s->hdr));
         DIE(!rx(i,MIDM_CLOSE,s->input,0,0));

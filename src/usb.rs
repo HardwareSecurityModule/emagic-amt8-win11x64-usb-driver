@@ -104,10 +104,10 @@ fn resolve(set: HDEVINFO, dev: &SP_DEVINFO_DATA, id: &[u16]) -> Option<Vec<u16>>
                         continue;
                     }
                     let mut guid = GUID::default();
-                    if CLSIDFromString(value.as_ptr(), &mut guid) == 0 {
-                        if let Some(path) = interface(id, &guid) {
-                            return Some(path);
-                        }
+                    if CLSIDFromString(value.as_ptr(), &mut guid) == 0
+                        && let Some(path) = interface(id, &guid)
+                    {
+                        return Some(path);
                     }
                 }
             }
@@ -206,6 +206,8 @@ pub struct Device {
     file: Handle,
     root: WINUSB_INTERFACE_HANDLE,
     io: WINUSB_INTERFACE_HANDLE,
+    // WinUSB retains pointers to pending reads even when the vector moves.
+    #[allow(clippy::vec_box)]
     reads: Vec<Box<Read>>,
     next: usize,
     ready: bool,

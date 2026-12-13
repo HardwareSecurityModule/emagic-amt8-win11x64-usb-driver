@@ -143,7 +143,7 @@ pub fn predict(prior: u32, gap: u32) -> u32 {
 }
 pub fn reset_bytes() -> [u8; 96] {
     let mut bytes = [0; 96];
-    for (i, c) in bytes.chunks_exact_mut(6).enumerate() {
+    for (i, c) in bytes.as_chunks_mut::<6>().0.iter_mut().enumerate() {
         let s = 0xb0 + i as u8;
         c.copy_from_slice(&[s, 64, 0, s, 123, 0])
     }

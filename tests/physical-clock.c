@@ -70,6 +70,20 @@ static void report(void){
         values[i-1]=delta<0 ? -delta : delta;
     }
     show("absolute-roundtrip-change",values,total-1);
+    // Split the same callback interval, preserving the sign of each term.
+    // A late send may be followed by a short catch-up interval.
+    int worst=1;
+    LONGLONG peak=0;
+    for(int i=1;i<total;i++){
+        LONGLONG delta=(at[i]-at[i-1])-(target[i]-target[i-1]);
+        if(llabs(delta)>peak){peak=llabs(delta);worst=i;}
+    }
+    int i=worst;
+    double us=1000000.0/freq;
+    double sender=us*((before[i]-before[i-1])-(target[i]-target[i-1]));
+    double path=us*((at[i]-before[i])-(at[i-1]-before[i-1]));
+    printf("worst interval ending at event %d: error=%+.1f sender=%+.1f roundtrip-change=%+.1f us\n",
+           i+1,sender+path,sender,path);
 }
 static void wait_to(HANDLE timer,LONGLONG when){
     for(;;){
